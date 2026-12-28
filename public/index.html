@@ -164,7 +164,7 @@ html{overscroll-behavior-y:contain}
   <section class="hero"><div class="w"><div class="in">
       <h1><span id="n1">5,062</span> Valorant crosshairs</h1>
       <p class="lead">From pros, streamers, the community and our own set. Tap one to try it in the 3D range, change it and copy the code.</p>
-      <form class="find" id="hf" role="search"><div class="sb"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-find"/></svg><input class="f" id="hq" type="search" placeholder="Small plus, dot, TenZ" aria-label="Search crosshairs" autocomplete="off" aria-controls="sug"><button class="b pri">Search</button></div><div class="sug" id="sug" hidden></div></form>
+      <form class="find" id="hf" role="search"><div class="sb"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-find"/></svg><input class="f" id="hq" type="search" placeholder="Small Plus · Dot · TenZ" aria-label="Search crosshairs" autocomplete="off" aria-controls="sug"><button class="b pri">Search</button></div><div class="sug" id="sug" hidden></div></form>
       <div class="chips" id="chips" aria-label="Popular players"></div>
     </div><section class="good" aria-labelledby="goodh"><div class="gh2"><div><h2 id="goodh">Good ones to start with</h2><p id="gnext">New picks in <span class="tm" id="tm" role="timer"></span></p></div><button class="ic2" id="goodb" aria-label="Show other good crosshairs"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-dice"/></svg></button></div><div class="gset" id="good"></div></section></div></section>
   <div class="w">
@@ -196,7 +196,7 @@ html{overscroll-behavior-y:contain}
 @media(max-width:900px){.lib{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:16px}.side{position:static;max-height:none;overflow:visible;padding:0;margin:0;display:none}.side.open{display:block}.fx .g:first-child{margin-top:0}#fbtn{display:inline-flex}.fx{grid-column:1/-1;display:none;padding:18px 16px;border-radius:10px;background:var(--card)}.side.open .fx{display:block;animation:soft .35s ease}#fbtn[aria-expanded=true]{background:var(--ink);color:#0b0b0b}.opts{display:flex;flex-wrap:wrap;gap:6px}.opt{width:auto;margin:0;gap:8px;height:42px;padding:0 13px;border:1px solid #ffffff24;border-radius:8px}.opt[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#0b0b0b;box-shadow:none;font-weight:600}.opt[aria-pressed=true] span{color:#0b0b0b}.sws button{width:42px;height:42px;border-radius:8px}.bar{display:grid;grid-template-columns:minmax(0,1fr) auto}.bar .seg{order:3;grid-column:1/-1;width:100%}.bar .seg button{flex:1}}
 </style>
 <div id="v-library" class="v" hidden><div class="w lib">
-  <div class="top"><div class="sb"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-find"/></svg><input class="f" id="q" type="search" placeholder="Plus, dot, TenZ" aria-label="Search by player, shape, size or colour" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+  <div class="top"><div class="sb"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-find"/></svg><input class="f" id="q" type="search" placeholder="Plus · Dot · TenZ" aria-label="Search by player, shape, size or colour" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
     <button class="b" id="fbtn" aria-expanded="false" aria-controls="fx"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.500 5h13M5 9h8M7.500 13h3"/></svg>Filters<span id="fc"></span></button>
     <div class="ref" id="ref" aria-label="Narrow the search"></div></div>
   <aside class="side"><div class="fx" id="fx">
@@ -577,12 +577,12 @@ const rank=t=>SZ.includes(t)||t==='medium'?0:/^(thin|thick)$/.test(t)?1:/^(outli
 /* front page: searches first, then people, then crosshairs */
 const PHR=['small','big','thin','outlined','green','cyan','white','pink'];
 function suggest(){const v=$('hq').value.trim(),b=$('sug');if(!LOOKS.length){b.hidden=true;return}
-  const out=[],line=t=>{const n=match(words(t)).size;if(!n)return;const e=mk('button','w1');e.type='button';e.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-find"/></svg>';e.append(mk('b','',cap(t)),mk('small','',num(n)));e.onclick=()=>goFind(t);out.push(e)};
+  const out=[],line=t=>{const n=match(words(t)).size;if(!n)return;const e=mk('button','w1');e.type='button';e.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-find"/></svg>';e.append(mk('b','',t.split(' ').map(cap).join(' ')),mk('small','',num(n)));e.onclick=()=>goFind(t);out.push(e)};
   if(!v)['small plus','big plus','outlined dot','thin cross','circle'].forEach(line);
   else{const q=words(v),last=q[q.length-1]||'',at=ATT.has(last)?last:last.length>1&&[...ATT].filter(a=>a.startsWith(last)).sort((a,b)=>rank(b)-rank(a))[0],P=people(v,4);
     if(at){const base=[...new Set([...q.slice(0,-1),at])].filter(t=>ATT.has(t)).sort((a,b)=>rank(a)-rank(b)),sh=base.some(t=>rank(t)===4);line(base.join(' '));
       for(const w of sh?PHR:['plus','dot','cross']){if(out.length>5-Math.min(2,P.length))break;const r0=rank(w);if(base.includes(w)||w==='thin'&&base.includes('dot')||r0<4&&base.some(t=>rank(t)===r0))continue;line([...base,w].sort((a,b)=>rank(a)-rank(b)).join(' '))}}
-    if(P.length){if(out.length)out.push(mk('hr'));for(const p of P){const e=mk('button'),t=mk('span'),d=mk('div');e.type='button';t.append(thumb(p.P,48,2));d.append(mk('b','',p.n),mk('small','',`${{p:'Pro player',s:'Streamer or player',f:'Novelty',c:'Community',n:''}[p.t]}, ${p.c} ${p.c===1?'code':'codes'}`));e.append(t,d);e.onclick=()=>goFind(p.n);out.push(e)}}
+    if(P.length){if(out.length)out.push(mk('hr'));for(const p of P){const e=mk('button'),t=mk('span'),d=mk('div');e.type='button';t.append(thumb(p.P,48,2));d.append(mk('b','',p.n),mk('small','',`${{p:'Pro Player',s:'Streamer or Player',f:'Novelty',c:'Community',n:'NoScope'}[p.t]} · ${p.c} ${p.c===1?'Code':'Codes'}`));e.append(t,d);e.onclick=()=>goFind(p.n);out.push(e)}}
     if(!out.length){F.q=v.toLowerCase();ask1();if(HIT?.size&&FIX)line(FIX);F.q='';ask1();if(!out.length)out.push(mk('p','','Nothing found. Try plus, dot, a colour or a player.'))}}
   b.replaceChildren(...out);b.hidden=!out.length}
 let st;$('hq').oninput=()=>{clearTimeout(st);st=setTimeout(suggest,60)};$('hq').onfocus=suggest;
