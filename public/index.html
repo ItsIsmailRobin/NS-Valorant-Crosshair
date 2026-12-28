@@ -103,7 +103,7 @@ nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]{box-shadow:
 /* opening: the mark comes first, moves left, the slanted line is cut, the words follow, all of it settles in the header */
 #sp{position:fixed;inset:0;z-index:100;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default;animation:spgone .3s 20s forwards}@keyframes spgone{to{opacity:0;visibility:hidden}}
 #sp .sk{position:absolute;inset:0;background:var(--bg)}
-#sp .k{position:absolute;left:50%;top:44%;font-size:min(5.9vw,36px);width:14.6em;height:1.746em;margin:-.873em 0 0 -7.3em;white-space:nowrap;transform-origin:0 0}
+#sp .k{position:absolute;left:50%;top:49%;font-size:min(5.9vw,36px);width:14.6em;height:1.746em;margin:-.873em 0 0 -7.3em;white-space:nowrap;transform-origin:0 0}
 #sp svg{position:absolute;left:0;top:0;width:7.982em;height:3.667em;overflow:visible;fill:#fff;transform-origin:0 0}#sp path{opacity:0}
 #sp .s{position:absolute;left:4.745em;top:0;width:.19em;height:1.746em;background:var(--y);transform:skewX(-16.2deg);clip-path:inset(0 -1em 100% -1em)}
 /* the words are cut off along the right edge of the line, so they seem to slide out of it */
@@ -215,7 +215,7 @@ html{overscroll-behavior-y:contain}
 <style>
 .bld{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;padding-top:24px;align-items:start}
 .stage{position:sticky;top:88px}
-.room{position:relative;background:#17181a url(range.webp) center/cover;touch-action:none;height:calc(100vh - 272px);min-height:360px;border-radius:6px;overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.room{position:relative;background:#17181a url(/range.webp) center/cover;touch-action:none;height:calc(100vh - 272px);min-height:360px;border-radius:6px;overflow:hidden;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .room.lock{cursor:none}.room canvas{position:absolute;inset:0;width:100%;height:100%}
 .room canvas{pointer-events:none}
 .under{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:14px}
@@ -628,7 +628,7 @@ $('hl').onclick=e=>{if(e.target.dataset.v)setHL(e.target.dataset.v)};
 const script=u=>new Promise((y,n)=>{const e=document.createElement('script');e.src=u;e.onload=y;e.onerror=n;document.head.append(e)});
 async function range(){
   if(RG){RG.on(inView);return}if(asked)return;asked=true;$('score').textContent='Loading the range';rm.classList.add('ld0');
-  try{await script('/three.min.js');await script('range.js');
+  try{await script('/three.min.js');await script('/range.js');
     RG=NSRange($('g3'),{mark:document.querySelector('#ns path').getAttribute('d')});RG.zoom(zoom);RG.dist(dist);RG.move(!!moving);RG.wall(wall);RG.hl(HLC[hl]);RG.size(rm.clientWidth,rm.clientHeight);RG.on(inView);$('score').textContent='Hit the head';requestAnimationFrame(()=>rm.classList.remove('ld0'))}
   catch{RG=null;rm.classList.remove('ld0');$('g3').hidden=true;$('score').textContent='3D is off here';tip('','This browser could not start 3D, so this is a still picture')}}
 /* one game pixel is one screen pixel at 1x */
@@ -804,6 +804,8 @@ const page=document.querySelector('main');let rt,ra;
 const turnTo=()=>{if(still)return route();clearTimeout(rt);ra?.cancel();ra=page.animate({opacity:0},{duration:150,fill:'forwards',easing:'ease'});rt=setTimeout(()=>{route();ra.cancel();ra=page.animate({opacity:[0,1]},{duration:420,easing:'ease'})},155)};
 addEventListener('popstate',()=>{back=true;turnTo()});history.scrollRestoration='manual';
 /* old links with a hash still open the right page, and the hash goes away */
+/* an address that is not a page (404.html is this same file): the opening plays and it is the home page */
+{const p=location.pathname.slice(1).replace(/\/+$/,'').toLowerCase();if(location.pathname!=='/'+p||p&&!V.includes(p))history.replaceState(null,'','/'+(V.includes(p)&&p!=='home'?p:'')+(p?location.hash:''))}
 if(location.hash){const h=location.hash.slice(1);history.replaceState(null,'',V.includes(h)&&h!=='home'?'/'+h:location.pathname)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target)return;const id=a.getAttribute('href').slice(1)||'home';if(V.includes(id)){e.preventDefault();goTo(id)}});
 anim(page,{opacity:[0,1]},{duration:500,easing:'ease'});
@@ -819,7 +821,7 @@ const onScreen=async()=>{
 async function splash(work,load){
   let e=$('sp');const again=!!work;if(again){if(e)return;e=SPL.cloneNode(true);document.body.append(e)}if(!e)return;
   const q=s=>e.querySelector(s),k=q('.k'),m=q('svg'),out='cubic-bezier(.2,.75,.2,1)',io='cubic-bezier(.65,0,.2,1)',mv=(n,f,d,t,z=out)=>n.animate(f,{duration:d,delay:t,easing:z,fill:'both'});let gone=false;
-  root.classList.add('opening');e.style.animation='none';m.style.transform='translate(3.309em,-1.6em) scale(1)';
+  root.classList.add('opening');e.style.animation='none';m.style.transform='translate(3.309em,-.96em) scale(1)';
   if(again)mv(q('.sk'),[{opacity:0},{opacity:1}],220,0,'ease');else await onScreen();
   phase=1;
   /* first the mark, with nothing else going on; the heavy work is done while it stands still */
@@ -827,7 +829,7 @@ async function splash(work,load){
   await Promise.all([...m.children].map((p,i)=>(mv(p,[{opacity:0},{opacity:1}],620,b+i*130,'ease'),mv(p,[{transform:`translate(${from[i]})`},{transform:'translate(0px,0px)'}],980,b+i*130,'cubic-bezier(.2,.7,.2,1)').finished))).catch(()=>0);await new Promise(f=>setTimeout(f,120));
   if(again)try{work()}catch{}else await load?.();await calmed();
   const t=60;
-  mv(m,[{transform:'translate(3.309em,-1.6em) scale(1)'},{transform:'translate(0,0) scale(.4762)'}],540,t+110,io);
+  mv(m,[{transform:'translate(3.309em,-.96em) scale(1)'},{transform:'translate(0,0) scale(.4762)'}],540,t+110,io);
   mv(q('.s'),[{clipPath:'inset(0 -1em 100% -1em)'},{clipPath:'inset(0 -1em 0 -1em)'}],250,t+500,'cubic-bezier(.5,0,.2,1)');
   const w=[...e.querySelectorAll('.x i')].map((i,n)=>mv(i,[{transform:'translateX(calc(-100% - 1.5em))'},{transform:'translateX(0)'}],820,t+720+n*80,'cubic-bezier(.35,.05,.15,1)'));
   w[1].finished.then(()=>setTimeout(land,170),()=>end(1));
@@ -869,7 +871,7 @@ const start=d=>{
   if(['dark','sand','snow','foliage'].includes(o.wall))setWall(o.wall);setHL(['red','purple','yellow'].includes(o.hl)?o.hl:'red');if(o.base&&typeof o.base.c==='string'&&parse(o.base.c))base={c:o.base.c,n:String(o.base.n),s:String(o.base.s)};if(typeof o.code==='string')load(o.code,false);
   for(const[id,n]of[['feat',16],['lg',18]]){$(id).classList.add('ld');$(id).append(...skel(n))}
   clock();$('good').append(...goodSet(dice(at),1));route(true);paint();roll();sheet();reveal();
-  let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{if(phase)await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
+  let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('/crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{if(phase)await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
   splash(null,()=>{mark();return Promise.race([Promise.all([dealt,document.fonts?.load?.('750 36px Archivo','VC')]),new Promise(f=>setTimeout(f,7000))]).catch(()=>0).then(()=>{began=true})}).finally(mark)};
 start();
 }
