@@ -14,6 +14,9 @@ for (const r of rows) {
 const loose = rows.filter(r => { const p = r.c.split(/;P;|;A;|;S;/)[1] || ''; return /(^|;)c;8(;|$)/.test(p) && !/^c;8(;u;[0-9A-F]{8})?(;[htod];[\d.]+)*;b;1(;|$)/.test(p); }).length; if (loose) bad(loose + ' custom colours are not written the way the game does');
 const odd = rows.filter(r => !parse(r.c)).length; if (odd) bad(odd + ' codes cannot be read');
 // the browser only runs the page's script when its fingerprint is the one in vercel.json
-const html = await get('public/index.html'), csp = await get('vercel.json');
-for (const [, s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) if (!csp.includes(createHash('sha256').update(s).digest('base64'))) bad('the page script changed');
+const csp = await get('vercel.json');
+for (const f of ['index', 'library', 'builder', 'random', 'guide', '404']) {
+  const html = await get(`public/${f}.html`);
+  for (const [, s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) if (!csp.includes(createHash('sha256').update(s).digest('base64'))) bad('the page script changed in ' + f);
+}
 console.log(rows.length, 'codes, all fine');

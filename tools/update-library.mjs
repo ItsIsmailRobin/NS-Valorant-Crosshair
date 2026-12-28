@@ -110,4 +110,4 @@ await writeFile(LIB, '[\n' + all.map(r => JSON.stringify(r)).join(',\n') + '\n]\
 await writeFile(STATE, JSON.stringify({ last: new Date().toISOString().slice(0, 10), added: take.length, names, total: all.length }, null, 1) + '\n');
 // the number of codes in the descriptions
 const N = all.length.toLocaleString('en-US');
-for (const f of ['public/index.html', 'public/404.html', 'public/site.webmanifest', 'README.md']) { const p = path.join(ROOT, f), s = await readFile(p, 'utf8'), t = s.replace(/\b\d{1,3}(?:,\d{3})+(?= (?:Valorant crosshair )?codes\b)|(?<=id="n1">)[\d,]+/g, N); if (t !== s) await writeFile(p, t); }
+for (const f of ['index', 'library', 'builder', 'random', 'guide', '404'].map(p => `public/${p}.html`).concat('public/site.webmanifest', 'README.md')) { const p = path.join(ROOT, f), s = await readFile(p, 'utf8'), t = s.replace(/\b\d{1,3}(?:,\d{3})+(?= (?:Valorant crosshair )?codes\b)|(?<=id="n1">)[\d,]+/g, N); if (t !== s) await writeFile(p, t); }
