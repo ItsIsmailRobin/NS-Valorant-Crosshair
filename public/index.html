@@ -104,12 +104,13 @@ nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]{box-shadow:
 #sp{position:fixed;inset:0;z-index:100;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default;animation:spgone .3s 20s forwards}@keyframes spgone{to{opacity:0;visibility:hidden}}
 #sp .sk{position:absolute;inset:0;background:var(--bg)}
 #sp .k{position:absolute;left:50%;top:44%;font-size:min(5.9vw,36px);width:14.6em;height:1.746em;margin:-.873em 0 0 -7.3em;white-space:nowrap;transform-origin:0 0}
-#sp svg{position:absolute;left:0;top:0;width:7.982em;height:3.667em;overflow:visible;fill:#fff;transform-origin:0 0;opacity:0}
+#sp svg{position:absolute;left:0;top:0;width:7.982em;height:3.667em;overflow:visible;fill:#fff;transform-origin:0 0}#sp path{opacity:0}
 #sp .s{position:absolute;left:4.745em;top:0;width:.19em;height:1.746em;background:var(--y);transform:skewX(-16.2deg);clip-path:inset(0 -1em 100% -1em)}
-#sp .x{position:absolute;left:5.913em;top:-.2em;width:9em;height:2.15em;overflow:hidden;padding-top:.2em;letter-spacing:.005em;line-height:1.06}#sp .x i{position:relative;top:-.178em;display:block;font-style:normal;transform:translateX(-103%)}
+/* the words are cut off along the right edge of the line, so they seem to slide out of it */
+#sp .x{position:absolute;left:4.4em;top:-.2em;width:10.5em;height:2.15em;padding:.2em 0 0 1.513em;letter-spacing:.005em;line-height:1.06;clip-path:polygon(.85em 0,100% 0,100% 100%,.225em 100%)}#sp .x i{position:relative;top:-.178em;display:block;width:max-content;font-style:normal;transform:translateX(calc(-100% - 1.5em))}
 .opening .logo{visibility:hidden}
 </style>
-<div id="sp" aria-hidden="true"><div class="sk"></div><div class="k"><svg viewBox="0 0 603 277"><use href="#ns" width="603" height="388"/></svg><span class="s"></span><span class="x wm"><i>Valorant</i><i>Crosshairs</i></span></div></div>
+<div id="sp" aria-hidden="true"><div class="sk"></div><div class="k"><svg viewBox="0 0 603 277"><path d="M93 0H189L213.500 155 236 77H316L258 277H156L133 122 56 388Q27 357 0 319Z"/><path d="M259 0H338L318 72H238Z"/><path d="M348 0H603Q580 41 554 72H328Z"/><path d="M326 77H409Q404 86 404.500 95L411 102Q414 105 418 105H498C525 105 547 143 547 188 547 229 517 277 489 277H268L288 207H461Q468 207 468.500 191 469 173 464 173H380C347 173 318 124 326 77Z"/></svg><span class="s"></span><span class="x wm"><i>Valorant</i><i>Crosshairs</i></span></div></div>
 <header><div class="w">
   <a class="logo wm" href="#home" aria-label="NoScope Valorant Crosshairs, home"><svg aria-hidden="true"><use href="#ns"/></svg><span class="lk"><i>Valorant</i><i>Crosshairs</i></span></a>
   <nav aria-label="Main"><a href="#library">Library</a><a href="#builder">Builder</a><a href="#random">Random</a><a href="#guide">Guide</a></nav>
@@ -812,13 +813,13 @@ async function splash(work,load){
   if(again)mv(q('.sk'),[{opacity:0},{opacity:1}],220,0,'ease');else await onScreen();
   phase=1;
   /* first the mark, with nothing else going on; the heavy work is done while it stands still */
-  mv(m,[{transform:'translate(3.668em,-1.435em) scale(.91)'},{transform:'translate(3.309em,-1.6em) scale(1)'}],950,again?240:60);
-  await mv(m,[{opacity:0},{opacity:1}],800,again?240:60,'ease').finished.catch(()=>0);await new Promise(f=>setTimeout(f,260));
+  const b=again?240:60,from=['-86px,44px','14px,-86px','96px,-34px','86px,52px'];
+  await Promise.all([...m.children].map((p,i)=>(mv(p,[{opacity:0},{opacity:1}],620,b+i*130,'ease'),mv(p,[{transform:`translate(${from[i]})`},{transform:'translate(0px,0px)'}],980,b+i*130,'cubic-bezier(.2,.7,.2,1)').finished))).catch(()=>0);await new Promise(f=>setTimeout(f,120));
   if(again)try{work()}catch{}else await load?.();await calmed();
   const t=60;
   mv(m,[{transform:'translate(3.309em,-1.6em) scale(1)'},{transform:'translate(0,0) scale(.4762)'}],540,t+110,io);
   mv(q('.s'),[{clipPath:'inset(0 -1em 100% -1em)'},{clipPath:'inset(0 -1em 0 -1em)'}],250,t+500,'cubic-bezier(.5,0,.2,1)');
-  const w=[...e.querySelectorAll('.x i')].map((i,n)=>mv(i,[{transform:'translateX(-103%)'},{transform:'none'}],480,t+620+n*60));
+  const w=[...e.querySelectorAll('.x i')].map((i,n)=>mv(i,[{transform:'translateX(calc(-100% - 1.5em))'},{transform:'translateX(0)'}],820,t+720+n*80,'cubic-bezier(.35,.05,.15,1)'));
   w[1].finished.then(()=>setTimeout(land,170),()=>end(1));
   function land(){ // measured now, so a turned phone or a late font still lands right
     if(gone)return;const a=k.getBoundingClientRect(),h=document.querySelector('.logo svg').getBoundingClientRect(),z=h.width/(3.801*parseFloat(getComputedStyle(k).fontSize));
