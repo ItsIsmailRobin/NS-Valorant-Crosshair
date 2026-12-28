@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://valorantcrosshairs.vercel.app/sitemap.xml
