@@ -165,7 +165,7 @@ html{overscroll-behavior-y:contain}
 <div id="v-home" class="v">
   <section class="hero"><div class="w"><div class="in">
       <h1><span id="n1">5,067</span> Valorant crosshairs</h1>
-      <p class="lead">From pros, streamers, the community and our own set. Tap one to try it in the 3D range, change it and copy the code.</p>
+      <p class="lead">From Pros, Streamers, the Community and Our Own Set. Try It in the 3D Range. Our Dynamic Library Keeps Itself Fresh.</p>
       <form class="find" id="hf" role="search"><div class="sb"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-find"/></svg><input class="f" id="hq" type="search" placeholder="Small Plus · Dot · TenZ" aria-label="Search crosshairs" autocomplete="off" aria-controls="sug"><button class="b pri">Search</button></div><div class="sug" id="sug" hidden></div></form>
       <div class="chips" id="chips" aria-label="Popular players"></div>
     </div><section class="good" aria-labelledby="goodh"><div class="gh2"><div><h2 id="goodh">Good ones to start with</h2><p id="gnext">New picks in <span class="tm" id="tm" role="timer"></span></p></div><button class="ic2" id="goodb" aria-label="Show other good crosshairs"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-dice"/></svg></button></div><div class="gset" id="good"></div></section></div></section>
@@ -254,7 +254,15 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .cs button{height:38px;border:0;border-radius:3px;background:var(--c)}
 .cs button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .hex{display:flex;align-items:center;gap:12px;margin:12px 0 4px;color:var(--soft)}
-.hex input[type=color]{width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}.hex .f{width:120px;margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:16px}
+#cp{display:flex;align-items:center;gap:12px;height:46px;padding:0;border:0;background:none;color:var(--soft);font:inherit;cursor:pointer}#cp:hover{color:var(--ink)}#cp i{width:38px;height:38px;border-radius:6px;background:var(--n);box-shadow:inset 0 0 0 1px #ffffff2e}#cp svg{width:12px;height:8px;fill:none;stroke:currentColor;stroke-width:1.5;transition:transform .25s}#cp[aria-expanded=true] svg{transform:rotate(180deg)}
+.pk{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s var(--ease),opacity .25s}.pk.on{grid-template-rows:1fr;opacity:1}.pk>div{overflow:hidden;min-height:0;padding-inline:4px;margin-inline:-4px}
+.sv{position:relative;height:172px;margin-top:12px;border-radius:8px;background:linear-gradient(to top,#000,#0000),linear-gradient(to right,#fff,#fff0),var(--h);box-shadow:inset 0 0 0 1px #ffffff1f;cursor:crosshair;touch-action:none}
+.sv i{position:absolute;left:clamp(11px,var(--x),calc(100% - 11px));top:clamp(11px,var(--y0),calc(100% - 11px));width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--n);border:2.5px solid #fff;box-shadow:0 0 0 1px #0009,0 2px 8px #0008;pointer-events:none}
+.hu{display:flex;align-items:center;gap:12px;margin:8px 0 10px;min-height:44px}.hu .ic2 svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+#hu::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}#hu::-moz-range-track{height:12px;border-radius:6px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#hu::-webkit-slider-thumb{width:22px;height:22px;margin-top:-5px;border-radius:50%;background:var(--h);border:2.5px solid #fff;box-shadow:0 0 0 1px #0009,0 2px 8px #0008}#hu::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--h);border:2.5px solid #fff;box-shadow:0 0 0 1px #0009}
+.tn{margin-bottom:12px;padding-block:4px}.tn button{height:30px}
+.hex .f{width:120px;margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:16px}
 .paste{display:flex;gap:8px}.err{color:#ff9d92;font-size:15px;margin-top:8px}.err:empty{display:none}
 @media(max-width:900px){.under{order:2}.pan{display:contents}.pan>*{order:3}.pan>.ph{order:1}.pan>.set,#sets{margin-top:0}.ph+.set[hidden]+div>.set:first-child{margin-top:0}.bld{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:0}.stage{display:contents}.room{position:sticky;top:99px;z-index:5;height:38vh;min-height:240px;border-radius:0;margin-inline:calc(-1*clamp(16px,3vw,32px))}.under{margin-top:-8px}.under{gap:12px 18px}.under>:first-child{flex:1 0 100%}}
 </style>
@@ -265,7 +273,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
     <div class="cd"><output id="code" tabindex="0" aria-label="Crosshair code"></output><button class="b pri" id="bcopy">Copy code</button></div>
     <div class="acts"><button class="b" id="undo" disabled>Undo</button><button class="b" id="reset">Reset</button></div></div>
     <details class="set who" id="who" hidden><summary></summary><div></div></details><div id="sets"></div>
-    <p class="note" id="tail" hidden style="margin-top:12px">This code also carries its own ADS or sniper settings. They stay in the code you copy. The preview shows the primary crosshair.</p></div>
+    <p class="note" id="tail" hidden style="margin-top:12px">This code also carries its own ADS or sniper settings. They stay in the code you copy, and ADS follows the colour you pick. The preview shows the primary crosshair.</p></div>
 </div></div>
 
 <style>
@@ -389,6 +397,14 @@ function build({P,head,tail}){
     const v=k==='b'?1:P[k];if(v!==DEF[k]||k==='u')out.push(k,typeof v==='number'?+v.toFixed(3):v)}
   return['0',head,out.length?'P;'+out.join(';'):tail?'P':'',tail].filter(Boolean).join(';');
 }
+/* a custom colour is c;8 with u and b;1, each in the place the game itself writes it */
+function tidy(c){const q=c.trim().replace(/;+$/,'').split(';'),i=q.indexOf('P');if(i<0)return c.trim();let j=i+1;const L=[];while(j<q.length&&q[j]!=='A'&&q[j]!=='S'){L.push([q[j],q[j+1]]);j+=2}
+  if(!L.some(x=>x[0]==='c'&&+x[1]===8))return c.trim();if(!L.some(x=>x[0]==='b'))L.push(['b','1']);L.sort((a,b)=>KEYS.indexOf(a[0])-KEYS.indexOf(b[0]));return[...q.slice(0,i+1),...L.flat(),...q.slice(j)].join(';')}
+/* codes with separate ADS settings keep them, but aim in the same colour */
+function tint(p){if(!/(^|;)p;0(;|$)/.test(p.head)&&!/^A(;|$)/.test(p.tail))return;
+  const q=p.tail?p.tail.split(';'):[],o={A:[],S:null};let k='A';for(let i=0;i<q.length;){if(q[i]==='A'||q[i]==='S'){k=q[i++];o[k]??=[];continue}o[k].push([q[i],q[i+1]]);i+=2}
+  const a=o.A.filter(x=>!/^[cub]$/.test(x[0])),P=p.P;if(P.c)a.push(['c',P.c]);if(P.c===8)a.push(['u',P.u],['b',1]);a.sort((x,y)=>KEYS.indexOf(x[0])-KEYS.indexOf(y[0]));
+  p.tail=[...(a.length?['A',...a.flat()]:[]),...(o.S?['S',...o.S.flat()]:[])].join(';')}
 const HN={'8AC7FF':'Sky',C6FF4D:'Lime',FF5FB8:'Hot pink',B388FF:'Violet',FFD84D:'Gold','4DD2FF':'Azure','00FFA8':'Spring green',FF8FB0:'Rose',FFC9A3:'Peach',B8FFE9:'Seafoam',FFF1A8:'Cream',FF99FF:'Soft pink','7DF9FF':'Ice blue','9DFF8A':'Mint',FFD1F0:'Pale pink',FFB347:'Orange',C9A7FF:'Lilac','7FFFD4':'Aqua','000000':'Black',FFFFFF:'White'};
 const cn=P=>P.c===8?HN[P.u.slice(0,6)]||'Custom':CN[P.c];
 const hex=P=>'#'+(P.c===8?P.u.slice(0,6):COL[P.c]);
@@ -479,7 +495,7 @@ function tile(o,max=4){ // o: {P,c,name,sub,look}
 const lookTile=l=>{const m=l.rows[0],n=l.names.length;return{P:l.P,c:m.c,name:l.name,sub:n>1?(l.names.includes(l.name)?`and ${num(n-1)} more`:`${l.names[0]} +${num(n-1)}`):l.name===l.title?sig(l):l.title,look:l}};
 /* opening one loads a copy: the library entry itself never changes */
 let base=null,from='';
-function openIt(o){base={c:o.c,n:o.name,s:KN[o.look?o.look.k:kind(o.P)]+', '+cn(o.P).toLowerCase()};who(o.look);load(o.c);baseUI();if(location.hash!=='#builder'){from=view0;goTo('builder')}}
+function openIt(o){base={c:tidy(o.c),n:o.name,s:KN[o.look?o.look.k:kind(o.P)]+', '+cn(o.P).toLowerCase()};who(o.look);load(o.c);baseUI();if(here()!=='builder'){from=view0;goTo('builder')}}
 function baseUI(){const e=base&&code!==base.c;$('bn').textContent=base?base.n:'Builder';$('bs').textContent=base?(e?'Your version. The original is safe.':base.s):'Start fresh or open one from the library.';$('reset').textContent=base?'Original':'Reset';$('reset').disabled=code===(base?base.c:START)}
 function who(l){const W=$('who'),L=l?l.rows.flatMap(r=>r.n.map(n=>[n,r.d?.[n],r.c])):[];W.hidden=L.length<2;if(L.length<2)return;W.open=false;W.querySelector('summary').textContent=`Listed under ${num(L.length)} names`;const D=W.querySelector('div');D.replaceChildren();
   const add=(a,z)=>{for(const[n,d,c]of L.slice(a,z)){const l=mk('div'),t=mk('span','',n);if(d)t.append(mk('em','',d));const k=mk('button','ic');k.innerHTML=ico('copy');k.setAttribute('aria-label','Copy the code listed under '+n);k.onclick=()=>copy(c);l.append(t,k);D.append(l)}};
@@ -599,22 +615,36 @@ const sl=(k,n,max,st=1,min=0)=>`<label class="row" for="k${k}">${n}<input type="
 const sw=(k,n)=>`<label class="tick" for="k${k}"><input type="checkbox" id="k${k}" data-k="${k}">${n}</label>`;
 const lines=(n,len,off)=>sw(n+'b','Show')+`<div data-if="${n}b">`+sl(n+'l','Length',len)+sw(n+'g','Separate vertical length')+`<div data-if="${n}g">`+sl(n+'v','Vertical length',len)+'</div>'+sl(n+'t','Thickness',10)+sl(n+'o','Offset',off)+sl(n+'a','Opacity',1,.05)+sw(n+'m','Movement error')+sw(n+'f','Firing error')+'</div>';
 const set=(t,b,o)=>`<details class="set"${o?' open':''}><summary>${t}</summary><div>${b}</div></details>`;
-$('sets').innerHTML=set('Colour',`<div class="cs" id="cs">${COL.map((c,i)=>`<button type="button" data-c="${i}" style="--c:#${c}" title="${CN[i]}" aria-label="${CN[i]}"></button>`).join('')}</div><div class="hex"><input type="color" id="cp" aria-label="Pick a custom colour"><label for="hx">Custom</label><input class="f" id="hx" maxlength="7" spellcheck="false" autocomplete="off"></div>`,1)
+$('sets').innerHTML=set('Colour',`<div class="cs" id="cs">${COL.map((c,i)=>`<button type="button" data-c="${i}" style="--c:#${c}" title="${CN[i]}" aria-label="${CN[i]}"></button>`).join('')}</div><div class="hex"><button type="button" id="cp" aria-expanded="false" aria-controls="pk"><i></i>Custom colour<svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1.5 1.5 4.5 4.5 4.5-4.5"/></svg></button><input class="f" id="hx" maxlength="9" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="Colour as a hex value"></div><div class="pk" id="pk"><div><div class="sv" id="sv" tabindex="0" role="slider" aria-label="Shade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div><div class="hu"><input type="range" id="hu" min="0" max="359.9" step=".1" aria-label="Hue"><button type="button" class="ic2" id="ey" hidden title="Pick from the screen" aria-label="Pick a colour from the screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 5.5 14.5 8.5M13 4l1-1a2.1 2.1 0 0 1 3 3l-1 1zM12.2 6.2 4.5 13.9 3.5 16.5 6.1 15.5 13.8 7.8"/></svg></button></div><div class="cs tn" id="tn">${['FF99FF','FF5FB8','B388FF','4DD2FF','00FFA8','C6FF4D','FFD84D','FFB347'].map(c=>`<button type="button" data-h="${c}" style="--c:#${c}" title="${HN[c]}" aria-label="${HN[c]}"></button>`).join('')}</div></div></div>`,1)
  +set('Inner lines',lines('0',20,20),1)+set('Center dot',sw('d','Show')+'<div data-if="d">'+sl('z','Thickness',6,1,1)+sl('a','Opacity',1,.05)+'</div>',1)
  +set('Outlines',sw('h','Show')+'<div data-if="h">'+sl('t','Thickness',6,1,1)+sl('o','Opacity',1,.05)+'</div>',1)+set('Outer lines',lines('1',10,40))
  +set('Import a code','<form class="paste" id="pf"><input class="f" id="incode" placeholder="0;P;c;5;h;0" aria-label="Paste a crosshair code" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="b">Load</button></form><p class="err" id="perr" role="alert"></p>');
 const inputs=$$('[data-k]');let before=null;
-function load(c,push=true){const p=parse(c);if(!p)return false;if(push&&c!==code)past.push(code);if(past.length>80)past.shift();cur=p;code=c.trim();paint();store();return true}
-const edit=(k,v)=>{cur.P[k]=v;code=build(cur);paint()},custom=v=>{cur.P.c=8;cur.P.u=v.replace('#','').toUpperCase()+'FF';code=build(cur);paint()};
-$('sets').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k&&!/^(cp|hx)$/.test(e.target.id))return;before??=code;if(k)edit(k,e.target.type==='checkbox'?+e.target.checked:+e.target.value);else if(/^#?[0-9a-f]{6}$/i.test(e.target.value))custom(e.target.value)});
-$('sets').addEventListener('change',()=>{if(before!==null&&before!==code){past.push(before);$('undo').disabled=false}before=null;store()});
+const HS={h:0,s:0,v:1},rgb=({h,s,v})=>[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*(v-v*s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('').toUpperCase();
+const hsv=c=>{const[r,g,b]=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b);return{h:d?60*(v===r?((g-b)/d+6)%6:v===g?(b-r)/d+2:(r-g)/d+4):HS.h,s:v?d/v:HS.s,v}};
+function load(c,push=true){const p=parse(c);if(!p)return false;if(push&&c!==code)past.push(code);if(past.length>80)past.shift();cur=p;code=tidy(c);paint();store();return true}
+const edit=(k,v)=>{cur.P[k]=v;if(k==='c')tint(cur);code=build(cur);paint()},custom=v=>{cur.P.c=8;cur.P.u=v.toUpperCase()+'FF';tint(cur);code=build(cur);paint()};
+const commit=()=>{if(before!==null&&before!==code){past.push(before);$('undo').disabled=false}before=null;store()};
+const typed=v=>{v=v.replace(/[^0-9a-f]/gi,'');return/^(.{6}|.{8})$/.test(v)?v.slice(0,6):''};
+$('sets').addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k&&!/^(hu|hx)$/.test(t.id))return;before??=code;if(k)edit(k,t.type==='checkbox'?+t.checked:+t.value);else if(t.id==='hu'){HS.h=+t.value;if(!HS.s||!HS.v){HS.s=HS.s||1;HS.v=HS.v||1}custom(rgb(HS))}else if(typed(t.value))custom(typed(t.value))});
+/* a short or broken value never stays on show: the field always says what the code holds */
+$('hx').addEventListener('change',e=>{const v=e.target.value.replace(/[^0-9a-f]/gi,'');if(v.length===3){before??=code;custom([...v].map(x=>x+x).join(''))}e.target.value=hex(cur.P)});$('hx').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};$('hx').onfocus=e=>e.target.select();
+$('sets').addEventListener('change',commit);
+/* the colour panel: a field for shade, a strip for hue */
+{const f=$('sv'),pick=e=>{const b=f.getBoundingClientRect();HS.s=Math.min(1,Math.max(0,(e.clientX-b.left)/b.width));HS.v=1-Math.min(1,Math.max(0,(e.clientY-b.top)/b.height));custom(rgb(HS))};let on=false;
+  f.onpointerdown=e=>{if(e.button)return;e.preventDefault();f.focus({preventScroll:true});f.setPointerCapture(e.pointerId);on=true;before??=code;pick(e)};f.onpointermove=e=>{if(on)pick(e)};f.onpointerup=f.onpointercancel=()=>{if(on){on=false;commit()}};
+  f.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();const n=e.shiftKey?.1:.02;before??=code;HS.s=Math.min(1,Math.max(0,HS.s+d[0]*n));HS.v=Math.min(1,Math.max(0,HS.v+d[1]*n));custom(rgb(HS));commit()};
+  $('cp').onclick=()=>{const o=$('pk').classList.toggle('on');$('cp').setAttribute('aria-expanded',o);$('pk').inert=!o};$('pk').inert=true;
+  $('tn').onclick=e=>{const c=e.target.dataset.h;if(c){before??=code;custom(c);commit()}};
+  if(window.EyeDropper){$('ey').hidden=false;$('ey').onclick=async()=>{try{const c=(await new EyeDropper().open()).sRGBHex,n=c.match(/^rgb/)?c.match(/\d+/g).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join(''):typed(c);if(n){before??=code;custom(n);commit()}}catch{}}}}
 $('cs').onclick=e=>{const c=e.target.dataset.c;if(c!==undefined){past.push(code);edit('c',+c);store()}};
 $('undo').onclick=()=>{if(past.length)load(past.pop(),false)};$('reset').onclick=()=>load(base?base.c:START);$('bk').onclick=()=>{back=true;goTo(from||'library')};for(const k of['pointerdown','pointerup','click'])$('bk').addEventListener(k,e=>e.stopPropagation());$('bcopy').onclick=async()=>{if(await copy(code))done($('bcopy'))};
 $('pf').onsubmit=e=>{e.preventDefault();$('perr').textContent=load($('incode').value)?(base=null,who(),baseUI(),''):'That is not a full crosshair code. Copy it again from the first 0 to the end.'};
 function paint(){baseUI();const P=cur.P,h=hex(P);$('code').textContent=code;$('undo').disabled=!past.length;$('tail').hidden=!cur.tail;
   for(const i of inputs){const v=P[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else{i.value=v;i.style.setProperty('--p',(i.value-i.min)/(i.max-i.min)*100+'%');i.nextElementSibling.textContent=+(+v).toFixed(2)}}
   for(const d of $$('[data-if]'))d.hidden=!P[d.dataset.if];for(const b of $('cs').children)b.setAttribute('aria-pressed',+b.dataset.c===P.c);
-  $('cp').value=h.toLowerCase();if(document.activeElement!==$('hx'))$('hx').value=h;room()}
+  const n=h.slice(1);if(rgb(HS)!==n)Object.assign(HS,hsv(n));const y=$('pk').style;y.setProperty('--h','#'+rgb({h:HS.h,s:1,v:1}));y.setProperty('--x',HS.s*100+'%');y.setProperty('--y0',(1-HS.v)*100+'%');y.setProperty('--n',h);$('cp').style.setProperty('--n',h);$('hu').value=HS.h;$('sv').setAttribute('aria-valuetext',h);
+  for(const b of $('tn').children)b.setAttribute('aria-pressed',P.c===8&&b.dataset.h===n);if(document.activeElement!==$('hx')||typed($('hx').value)!==n)$('hx').value=h;room()}
 
 /* ---------- the range: loads its 3D parts the first time it is opened ---------- */
 let zoom=2,dist='far',moving='',err=0,shots=0,hits=0,raf=0,ring=0,RG=null,asked=false,inView=false;
@@ -839,6 +869,10 @@ async function splash(work,load){
     mv(k,[{transform:'none'},{transform:`translate(${h.left-a.left}px,${h.top-a.top}px) scale(${z})`}],560,0,io).finished.then(()=>end(),()=>{});mv(q('.sk'),[{opacity:1},{opacity:0}],460,90,'ease')}
   function end(quick){if(gone)return;gone=true;root.classList.remove('opening');e.style.pointerEvents='none';e.style.animation='none';mv(e,[{opacity:1},{opacity:0}],quick?260:120,0,'ease');setTimeout(()=>e.remove(),quick?270:130);openNow()}}
 
+/* the logo goes home the way the site opens */
+document.addEventListener('click',e=>{if(!e.target.closest?.('.logo')||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();e.stopPropagation();if($('sp'))return;
+  splash(()=>{back=false;if(view0!=='home'){if(PATHS){history.pushState(null,'','/');route()}else location.hash='home'}scrollTo(0,0)})},true);
+
 /* ---------- pull down to reload ----------
    From the top of any page. The crosshair closes as you pull; let go once it is yellow. */
 {const e=$('pull'),A=[...e.querySelectorAll('rect')],DIR=[[0,-1],[0,1],[-1,0],[1,0]],GO=66,HOLD=60;let on=0,y0=0,x0=0,d=0,busy=false;
@@ -847,7 +881,7 @@ async function splash(work,load){
   const rest=()=>{at(0,1);setTimeout(()=>{if(!on&&!busy)page.style.transition=''},360)},nap=n=>new Promise(f=>setTimeout(f,n));
   async function again(){busy=true;e.classList.add('go');at(HOLD,1);await nap(750);
     location.reload()}
-  addEventListener('touchstart',t=>{const n=t.target.closest?.('#room,input,select,textarea,[contenteditable]'),f=document.activeElement;on=!busy&&!$('sp')&&t.touches.length===1&&scrollY<=0&&!n&&!f?.matches?.('input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea')?1:0;y0=t.touches[0].clientY;x0=t.touches[0].clientX;d=0},{passive:true});
+  addEventListener('touchstart',t=>{const n=t.target.closest?.('#room,.sv,input,select,textarea,[contenteditable]'),f=document.activeElement;on=!busy&&!$('sp')&&t.touches.length===1&&scrollY<=0&&!n&&!f?.matches?.('input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea')?1:0;y0=t.touches[0].clientY;x0=t.touches[0].clientX;d=0},{passive:true});
   addEventListener('touchmove',t=>{if(!on)return;const y=t.touches[0].clientY-y0,x=t.touches[0].clientX-x0;if(t.touches.length>1){on=0;return rest()}
     if(on===1){if(y<=0||Math.abs(x)>y||scrollY>0){on=0;return}on=2}
     if(t.cancelable)t.preventDefault();d=Math.max(0,130*(1-Math.exp(-y/210)));at(d)},{passive:false});
@@ -869,7 +903,7 @@ function reveal(){if(still)return;root.classList.add('anim');
   $$('.rv:not(.in)').forEach(e=>rio.observe(e))}
 const start=d=>{
   let o={};try{o=JSON.parse(localStorage.getItem('headlevel'))||{}}catch{}o={...o,...(d||{})};
-  if(['dark','sand','snow','foliage'].includes(o.wall))setWall(o.wall);setHL(['red','purple','yellow'].includes(o.hl)?o.hl:'red');if(o.base&&typeof o.base.c==='string'&&parse(o.base.c))base={c:o.base.c,n:String(o.base.n),s:String(o.base.s)};if(typeof o.code==='string')load(o.code,false);
+  if(['dark','sand','snow','foliage'].includes(o.wall))setWall(o.wall);setHL(['red','purple','yellow'].includes(o.hl)?o.hl:'red');if(o.base&&typeof o.base.c==='string'&&parse(o.base.c))base={c:tidy(o.base.c),n:String(o.base.n),s:String(o.base.s)};if(typeof o.code==='string')load(o.code,false);
   for(const[id,n]of[['feat',16],['lg',18]]){$(id).classList.add('ld');$(id).append(...skel(n))}
   clock();$('good').append(...goodSet(dice(at),1));route(true);paint();roll();sheet();reveal();
   let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('/crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{if(phase)await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});

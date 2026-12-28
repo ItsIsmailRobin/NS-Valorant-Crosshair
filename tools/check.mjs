@@ -10,6 +10,8 @@ for (const r of rows) {
   if (typeof r.c !== 'string' || !/^0;[\w.;]+$/.test(r.c) || r.c.length > 400) bad('not a code: ' + r.c);
   if (!Array.isArray(r.n) || r.n.some(n => typeof n !== 'string' || /[<>]/.test(n)) || !'psfcn'.includes(r.t)) bad('bad entry: ' + JSON.stringify(r));
 }
+// VALORANT writes a custom colour as c;8;u;HEX with b;1 after the outline and dot switches
+const loose = rows.filter(r => { const p = r.c.split(/;P;|;A;|;S;/)[1] || ''; return /(^|;)c;8(;|$)/.test(p) && !/^c;8(;u;[0-9A-F]{8})?(;[htod];[\d.]+)*;b;1(;|$)/.test(p); }).length; if (loose) bad(loose + ' custom colours are not written the way the game does');
 const odd = rows.filter(r => !parse(r.c)).length; if (odd) bad(odd + ' codes cannot be read');
 // the browser only runs the page's script when its fingerprint is the one in vercel.json
 const html = await get('public/index.html'), csp = await get('vercel.json');

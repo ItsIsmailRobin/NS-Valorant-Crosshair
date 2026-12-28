@@ -39,7 +39,8 @@ export function parse(code) {
 /** The code written in one fixed way, so that equal codes are equal strings. */
 export function norm({ head, P, tail }) {
   const o = ['0', ...head, 'P'];
-  for (const k in P) o.push(k, k === 'u' ? P[k] : num(P[k]));
+  const Q = P.c === 8 ? { ...P, b: 1 } : P;   // a custom colour only counts with b;1, in the game's own order
+  for (const k of Object.keys(DEF)) if (k in Q) o.push(k, k === 'u' ? Q[k] : num(Q[k]));
   for (const s of 'AS') if (tail[s]) o.push(s, ...tail[s]);
   return o.join(';');
 }
