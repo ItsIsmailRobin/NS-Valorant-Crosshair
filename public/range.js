@@ -45,39 +45,99 @@ const hemi=new T.HemisphereLight('#eef3ff','#4a463f',.62),sun=new T.DirectionalL
 sun.position.set(4,9,3);sun.target.position.set(0,0,-14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-9,right:9,top:16,bottom:-16,near:1,far:40});sun.shadow.bias=-.0006;sun.shadow.radius=3;rim.position.set(-4,4,-20);S.add(hemi,sun,sun.target,rim);
 const PL=[];for(const z of[-7,-19,-31]){const p=new T.PointLight('#fff6e4',.55,15,1.7);p.position.set(0,H-1.1,z);S.add(p);PL.push(p)}
 
-/* ---- the robot, built from solids and joined per material ---- */
-const cap=(r0,r1,h,n=20)=>{const p=[];for(let i=0;i<=6;i++){const a=-Math.PI/2+i/6*Math.PI/2;p.push(new T.Vector2(Math.max(.0001,Math.cos(a)*r0),-h/2+Math.sin(a)*r0))}for(let i=0;i<=6;i++){const a=i/6*Math.PI/2;p.push(new T.Vector2(Math.max(.0001,Math.cos(a)*r1),h/2+Math.sin(a)*r1))}return new T.LatheBufferGeometry(p,n)};
 const slab=(pts,d,b)=>{const s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),g=new T.ExtrudeBufferGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:4,curveSegments:4});g.translate(0,0,-(d-2*b)/2);return g};
-const rb=(w,h,d,b)=>slab([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],d,b),ball=(r,a=22,b=16)=>new T.SphereBufferGeometry(r,a,b);
-const P=[],put=(m,g,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>P.push([m,g.index?g.toNonIndexed():g,new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz))]);
-for(const s of[-1,1]){const X=s*.125;
-  put('k',rb(.12,.085,.29,.03),X+s*.012,.045,.045);put('w',rb(.1,.05,.12,.022),X+s*.012,.1,.085,.25);put('g',ball(.048),X,.135,0);
-  put('w',cap(.05,.076,.27),X,.33,0);put('k',rb(.05,.2,.03,.012),X,.34,.068,.06);put('g',ball(.066),X,.535,0);put('w',rb(.098,.1,.05,.022),X,.54,.055);
-  put('k',cap(.07,.092,.24),X*.94,.745,0);put('w',rb(.09,.2,.05,.022),X*1.02,.77,.075,-.04);
-  put('g',ball(.075),s*.262,1.392,0);put('w',ball(.112),s*.282,1.41,0,0,0,s*-.35,1,.86,1.04);put('y',new T.TorusBufferGeometry(.104,.008,8,30),s*.292,1.365,0,Math.PI/2,s*.28,0);
-  put('k',cap(.045,.052,.15),s*.306,1.24,0,0,0,s*.1);put('g',ball(.05),s*.322,1.115,.004);
-  put('w',cap(.04,.058,.17),s*.326,1.005,.045,-.42,0,s*.02);put('k',rb(.065,.1,.085,.024),s*.33,.875,.103,-.42);
-  put('k',new T.CylinderBufferGeometry(.052,.052,.04,24),s*.132,1.62,-.005,0,0,Math.PI/2);put('y',new T.TorusBufferGeometry(.036,.006,8,26),s*.153,1.62,-.005,0,Math.PI/2,0)}
-put('k',ball(.15),0,.945,0,0,0,0,1.12,.72,.86);put('w',rb(.13,.1,.05,.022),0,.95,.112);
-for(const y of[1.03,1.065,1.1])put('g',new T.TorusBufferGeometry(.083,.02,10,26),0,y,0,Math.PI/2);
-put('w',slab([[-.13,-.18],[.13,-.18],[.215,.06],[.2,.165],[-.2,.165],[-.215,.06]],.27,.055),0,1.3,0);
-put('k',slab([[-.075,-.13],[.075,-.13],[.135,.045],[.12,.1],[-.12,.1],[-.135,.045]],.05,.014),0,1.31,.125);put('k',rb(.26,.24,.09,.03),0,1.32,-.155);
-put('g',new T.CylinderBufferGeometry(.05,.06,.1,20),0,1.475,0);
-put('w',ball(.134,36,26),0,1.625,0,0,0,0,.96,1.08,1.04);put('w',rb(.13,.07,.1,.026),0,1.523,.055);
-put('v',new T.SphereBufferGeometry(.1375,40,18,Math.PI*.12,Math.PI*.76,Math.PI*.36,Math.PI*.235),0,1.63,.002,0,0,0,.96,1.05,1.05);
-put('y',new T.TorusBufferGeometry(.026,.0065,10,30),0,1.632,.146);put('y',ball(.011,12,10),0,1.632,.146);put('y',rb(.03,.012,.15,.004),0,1.768,.012,.02);
+const rb=(w,h,d,b)=>slab([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]],d,b);
+/* ---- the robot, our own design. It is grown from lofts: smooth tubes whose cross-section changes along
+   the way, with armour plates raised on top of them ---- */
+const P=(()=>{const V=(x,y,z)=>new T.Vector3(x,y,z),cr=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+/* stations: [x,y,z, rx, rz, n] centre, half width, half depth, squareness (2 = ellipse, more = boxier) */
+function loft(st,fwd=V(0,0,1)){
+  const N=st.length-1,at=(t,k)=>{const f=Math.min(N-1e-6,Math.max(0,t*N)),i=Math.floor(f),u=f-i,g=j=>st[Math.max(0,Math.min(N,j))][k]??2.2;return cr(g(i-1),g(i),g(i+1),g(i+2),u)};
+  const c=t=>V(at(t,0),at(t,1),at(t,2));
+  const frame=t=>{const d=c(Math.min(1,t+.01)).sub(c(Math.max(0,t-.01))).normalize(),x=new T.Vector3().crossVectors(d,fwd).normalize().negate(),z=new T.Vector3().crossVectors(x,d).normalize();if(z.dot(fwd)<0)z.negate();return[x,z]};
+  /* angle 0 looks forward, positive turns to +x */
+  return(t,a,o=0)=>{const n=Math.max(1.6,at(t,5)),s=Math.sin(a),k=Math.cos(a),q=Math.pow(Math.pow(Math.abs(s),n)+Math.pow(Math.abs(k),n),-1/n),rx=Math.max(.0004,at(t,3)),rz=Math.max(.0004,at(t,4)),[x,z]=frame(t);return c(t).addScaledVector(x,(rx+o)*q*s).addScaledVector(z,(rz+o)*q*k)}}
+const Q=.62,lo=(n,m)=>Math.max(m,Math.round(n*Q));
+function grid(f,nu,nv,wrap){nu=lo(nu,6);nv=lo(nv,wrap?12:6);const p=[],ix=[],W=wrap?nv:nv+1;for(let i=0;i<=nu;i++)for(let j=0;j<W;j++){const v=f(i/nu,j/nv);p.push(v.x,v.y,v.z)}
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*W+j,b=i*W+(j+1)%W,c=a+W,d=b+W;ix.push(a,b,c,b,d,c)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();g.mid=Math.round(nu/2)*W+Math.round(nv/2);return g}
+/* make sure faces look outward: compare with the direction away from the middle */
+function out(g){g.computeBoundingBox();const c=g.boundingBox.getCenter(V(0,0,0)),p=g.attributes.position,n=g.attributes.normal;let s=0;for(let i=0;i<p.count;i++)s+=(p.getX(i)-c.x)*n.getX(i)+(p.getY(i)-c.y)*n.getY(i)+(p.getZ(i)-c.z)*n.getZ(i);if(s<0){const a=g.index.array;for(let i=0;i<a.length;i+=3){const t=a[i];a[i]=a[i+1];a[i+1]=t}g.computeVertexNormals()}return g}
+const tube=(L,nu=26,nv=28)=>out(grid((u,v)=>L(u,v*6.28318),nu,nv,true));
+/* a raised plate between t0..t1 and a0..a1 (degrees), with rounded corners and a soft rim */
+function plate(L,t0,t1,a0,a1,h=.012,o={}){const r=o.r??5,D=Math.PI/180,nu=o.nu??22,nv=o.nv??26,sk=o.skew??0,tp=o.taper??0;
+  const e=x=>{const y=Math.abs(x);return y};
+  const g=grid((u,v)=>{let x=u*2-1,y=v*2-1;x=Math.sign(x)*Math.pow(Math.abs(x),.62);y=Math.sign(y)*Math.pow(Math.abs(y),.62);
+    /* squircle corners */const q=Math.pow(Math.pow(Math.abs(x),r)+Math.pow(Math.abs(y),r),1/r),m=Math.max(Math.abs(x),Math.abs(y)),k=q>0?m/q:1;const X=x*k,Y=y*k,rim=1-Math.pow(Math.min(1,m),18);
+    const w=1-tp*(X+1)/2,t=t0+(t1-t0)*(X+1)/2+sk*Y*(t1-t0)/2,a=(a0+a1)/2*D+(a1-a0)/2*D*Y*w;return L(t,a,h*rim+(1-rim)*-.004)},nu,nv);
+  /* face outward: away from the tube's own axis */
+  const mid=L((t0+t1)/2,(a0+a1)/2*D,h),ax=L((t0+t1)/2,(a0+a1)/2*D,-.03),d=mid.sub(ax),n=g.attributes.normal,i=g.mid;if(n.getX(i)*d.x+n.getY(i)*d.y+n.getZ(i)*d.z<0){const b=g.index.array;for(let j=0;j<b.length;j+=3){const s=b[j];b[j]=b[j+1];b[j+1]=s}g.computeVertexNormals()}return g}
+const ring=(L,t,w,h,nv=36)=>out(grid((u,v)=>{const a=u*6.28318;return L(t+w*Math.cos(a)*.5,v*6.28318,h*(.5+.5*Math.sin(a)))},8,nv,true));
+const ball=(x,y,z,r,sx=1,sy=1,sz=1)=>{const g=new T.SphereBufferGeometry(r,20,14);g.scale(sx,sy,sz);g.translate(x,y,z);return g};
+const disc=(x,y,z,r,w,ax='x',seg=26)=>{const g=new T.LatheBufferGeometry([[.0001,w/2],[r*.86,w/2],[r*.97,w*.42],[r,w*.3],[r,-w*.3],[r*.97,-w*.42],[r*.86,-w/2],[.0001,-w/2]].map(p=>new T.Vector2(p[0],p[1])),seg);if(ax==='x')g.rotateZ(Math.PI/2);if(ax==='z')g.rotateX(Math.PI/2);g.translate(x,y,z);return g};
+const tor=(x,y,z,r,w,ax='z')=>{const g=new T.TorusBufferGeometry(r,w,7,30);if(ax==='x')g.rotateY(Math.PI/2);if(ax==='y')g.rotateX(Math.PI/2);g.translate(x,y,z);return g};
+const mx=st=>st.map(s=>[-s[0],...s.slice(1)]);
+
+
+  const P=[],put=(m,g)=>P.push([m,g]),c={sh:1,limb:1,chest:1,w:'w',a:'w',leg:'w'};
+  const S=c.sh,B=c.limb,CH=c.chest;
+  /* ---- trunk ---- */
+  const torso=loft([[0,.985,0,.112,.082,2.4],[0,1.04,.002,.104*CH,.078,2.3],[0,1.10,.004,.108*CH,.083,2.3],[0,1.18,.008,.135*CH,.098,2.4],[0,1.27,.01,.158*CH,.104*CH,2.9],[0,1.355,.004,.17*CH,.1*CH,3],[0,1.425,-.006,.146*CH,.082,2.7],[0,1.468,-.008,.075,.066,2.2],[0,1.49,-.008,.05,.05,2]]);
+  put('k',tube(torso,46,44));
+  for(const t of c.ribs??[.09,.155,.22,.285])put('g',ring(torso,t,.026,.007));
+  {
+    for(const s of[-1,1]){const f=(a,b)=>s>0?[a,b]:[-b,-a];put(c.w,plate(torso,.47,.79,...f(17,78),.02*(c.arm??1),{r:4.5,taper:-.12,skew:.12*s}));put(c.w,plate(torso,.36,.8,...f(106,176),.02,{r:4}));put(c.w,plate(torso,.31,.435,...f(9,66),.011,{r:4.5,skew:.25*s}));put('k2',plate(torso,.5,.72,...f(80,101),.01,{r:4}))}
+    put('k2',plate(torso,.4,.8,-13,13,.024*(c.arm??1),{r:5,taper:-.5}));put(c.w,plate(torso,.815,.925,-62,62,.016,{r:4.5}));put('y',plate(torso,.42,.44,-7,7,.0265*(c.arm??1),{r:6,nu:8,nv:12}));
+  }
+  /* ---- hips ---- */
+  const hip=loft([[0,1.0,0,.108,.08,2.4],[0,.955,0,.13*c.hipw||.13,.092,2.6],[0,.9,0,.14,.096,2.6],[0,.845,0,.105,.082,2.4],[0,.805,0,.045,.05,2]]);put('k',tube(hip,22,36));put(c.w,plate(hip,.1,.86,-24,24,.02,{r:4,taper:.45}));for(const s of[-1,1]){put(c.w,plate(hip,.1,.52,...(s>0?[44,118]:[-118,-44]),.022,{r:4}))}put(c.w,plate(hip,.1,.6,150,210,.018,{r:4,taper:.3}));
+  /* ---- neck ---- */
+  const neck=loft([[0,1.455,-.01,.056,.054,2],[0,1.5,-.008,.047,.047,2],[0,1.55,-.002,.046,.046,2]]);put('k',tube(neck,12,28));for(const t of[.25,.45,.65])put('g',ring(neck,t,.09,.006));
+  /* ---- limbs ---- */
+  for(const s of[-1,1]){const M=st=>s>0?st:mx(st),f=(a,b)=>s>0?[a,b]:[-b,-a],X=.212*S;
+    put('g',ball(s*(X-.012),1.392,-.004,.056*B));
+    const ua=loft(M([[X,1.415,-.004,.02,.02,2],[X+.006,1.40,-.004,.046*B,.047*B,2.2],[X+.018,1.33,-.004,.05*B,.052*B,2.3],[X+.032,1.235,-.004,.043*B,.046*B,2.3],[X+.042,1.165,-.002,.036*B,.038*B,2.2],[X+.045,1.14,0,.015,.015,2]]));put('k',tube(ua));
+    const pad=loft(M([[X-.008,1.452,-.004,.012,.014,2.1],[X+.004,1.445,-.004,.042*B,.05*B,2.3],[X+.018,1.41,-.004,.061*B,.067*B,2.7],[X+.03,1.35,-.004,.06*B,.066*B,2.9],[X+.038,1.302,-.004,.053*B,.058*B,2.9]]));
+    put(c.w,plate(pad,.02,.97,...f(-62,242),.006,{r:5,nu:30,nv:44}));put('y',plate(pad,.8,.85,...f(-40,220),.0095,{r:8,nu:8,nv:44}));
+    put(c.a,plate(ua,.5,.86,...f(-20,170),.011,{r:4}));
+    const ex=X+.046,wx=X+.066;put('g',disc(s*ex,1.142,.0,.036*B,.082*B));put('y',tor(s*(ex+.042*B),1.142,0,.021*B,.0032,'x'));
+    const fa=loft(M([[ex,1.155,.002,.014,.014,2],[ex+.001,1.128,.008,.037*B,.04*B,2.2],[ex+.006,1.06,.024,.047*B,.05*B,2.5],[ex+.013,.97,.05,.038*B,.04*B,2.4],[wx,.905,.068,.027*B,.029*B,2.2],[wx+.001,.89,.072,.01,.01,2]]));put('k',tube(fa));put(c.a,plate(fa,.27,.83,...f(-12,196),.013*(c.arm??1),{r:4,taper:.12}));put(c.a,plate(fa,.33,.78,...f(214,330),.009,{r:4}));put('g',ring(fa,.88,.05,.006));
+    /* hand: palm, four fingers a little bent, thumb */
+    const hx=wx+.004,hand=loft(M([[hx,.898,.07,.018,.022,2.4],[hx+.002,.872,.077,.02,.037,3],[hx+.002,.838,.086,.019,.041,3.2],[hx,.812,.093,.012,.034,3]]));put('k',tube(hand,14,24));put(c.a,plate(hand,.18,.8,...f(48,132),.007,{r:4}));
+    for(let i=0;i<4;i++){const z=.121-i*.0215,L=[.052,.059,.055,.044][i],y=.82-Math.abs(i-1)*.003;put('k2',tube(loft(M([[hx,y+.004,z,.004,.004,2],[hx,y-.004,z,.0092,.0092,2.2],[hx-.002,y-L*.5,z+.004,.0086,.0086,2.2],[hx-.013,y-L*.86,z+.007,.0076,.0076,2.2],[hx-.021,y-L*1.02,z+.007,.003,.003,2]])),12,12))}
+    put('k2',tube(loft(M([[hx-.006,.873,.108,.004,.004,2],[hx-.008,.865,.116,.0108,.0108,2.2],[hx-.014,.84,.134,.0098,.0098,2.2],[hx-.02,.815,.14,.0078,.0078,2.2],[hx-.022,.803,.14,.003,.003,2]])),12,12));
+    /* leg */
+    const lx=.092*(c.hip??1);put('g',ball(s*(lx+.004),.872,0,.062*B));
+    const th=loft(M([[lx,.9,.0,.03,.03,2],[lx+.004,.865,.002,.066*B,.073*B,2.4],[lx+.012,.77,.006,.068*B,.075*B,2.6],[lx+.018,.65,.008,.056*B,.062*B,2.6],[lx+.021,.555,.008,.046*B,.052*B,2.3],[lx+.022,.515,.006,.02,.02,2]]));put('k',tube(th,30,32));put(c.leg,plate(th,.24,.84,...f(-46,64),.016*(c.arm??1),{r:4,taper:.1}));put(c.leg,plate(th,.24,.8,...f(74,168),.013,{r:4,taper:.1}));put(c.leg,plate(th,.4,.8,...f(188,292),.009,{r:4}));
+    const kx=lx+.023;put('g',disc(s*kx,.512,.004,.044*B,.094*B));put('y',tor(s*(kx+.048*B),.512,.004,.024*B,.0034,'x'));
+    const kn=loft(M([[kx,.572,.048,.004,.004,2],[kx,.553,.05,.034*B,.016,3],[kx,.512,.056,.041*B,.02,3],[kx,.47,.05,.033*B,.016,3],[kx,.45,.046,.004,.004,2]]));put(c.leg,tube(kn,18,26));
+    const sh=loft(M([[kx,.515,.0,.02,.02,2],[kx+.001,.478,-.002,.046*B,.052*B,2.3],[kx+.004,.4,-.012,.055*B,.066*B,2.4],[kx+.006,.29,-.012,.045*B,.055*B,2.4],[kx+.006,.17,-.006,.032*B,.037*B,2.2],[kx+.006,.115,-.002,.03*B,.034*B,2.2],[kx+.006,.085,0,.015,.015,2]]));put('k',tube(sh,32,30));put(c.leg,plate(sh,.17,.8,...f(-58,58),.017*(c.arm??1),{r:4,taper:.16}));put(c.leg,plate(sh,.22,.62,...f(104,256),.012,{r:4}));put('k2',plate(sh,.3,.66,...f(-13,13),.0195*(c.arm??1),{r:4}));put('y',plate(sh,.35,.6,...f(-4,4),.022*(c.arm??1),{r:5,nu:14,nv:8}));put('g',ring(sh,.86,.05,.006));
+    /* boot */
+    const ax=kx+.008,ft=loft(M([[ax,.052,-.084,.0006,.0006,2.6],[ax,.053,-.079,.026*B,.032,2.8],[ax,.054,-.068,.04*B,.046,3],[ax+.001,.058,-.02,.044*B,.054,3],[ax+.004,.05,.05,.048*B,.044,3.2],[ax+.006,.038,.115,.047*B,.032,3.2],[ax+.006,.03,.15,.036*B,.022,3],[ax+.006,.027,.163,.0006,.0006,2.4]]),V(0,1,0));put('k',tube(ft,26,30));put(c.leg,plate(ft,.42,.95,-68,68,.008,{r:4}));put('k2',tube((t,a)=>{const p=ft(t,a,.0045);p.y=Math.max(.001,Math.min(p.y,.017));return p},24,28));put('g',ball(s*ax,.098,-.004,.032*B));
+  }
+  /* ---- heads: all sit on the same spot, so aiming stays the same ---- */
+  const skull=loft([[0,1.508,.026,.012,.014,2.2],[0,1.522,.024,.05,.058,2.4],[0,1.56,.012,.078,.088,2.5],[0,1.62,.002,.093,.105,2.5],[0,1.68,-.004,.095,.108,2.4],[0,1.73,-.008,.08,.093,2.3],[0,1.762,-.01,.05,.06,2.1],[0,1.776,-.01,.006,.008,2]]);
+  {put('k',tube(skull,34,40));put(c.w,plate(skull,.6,.985,-178,178,.01,{r:9,nu:24,nv:60}));put(c.w,plate(skull,.08,.36,-70,70,.012,{r:4}));put(c.w,plate(skull,.14,.57,96,264,.009,{r:4}));put('v',plate(skull,.35,.61,-92,92,.01,{r:5,nu:22,nv:46}));put('g',disc(0,1.632,.112,.034,.022,'z'));put('v',disc(0,1.632,.121,.026,.014,'z'));put('y',tor(0,1.632,.127,.0185,.0032));put('y',ball(0,1.632,.126,.0065));const fin=loft([[0,1.7,.088,.004,.004,2],[0,1.758,.055,.006,.012,2.4],[0,1.786,0,.0065,.013,2.4],[0,1.77,-.06,.006,.012,2.4],[0,1.71,-.105,.004,.004,2]],V(0,1,0));put('y',tube(fin,24,14))}
+  /* pack on the back */
+  {const pk=loft([[0,1.4,-.115,.05,.02,3],[0,1.385,-.118,.082,.034,3.4],[0,1.27,-.116,.084,.038,3.4],[0,1.17,-.1,.066,.03,3.2],[0,1.155,-.098,.03,.012,3]]);put('k2',tube(pk,18,30));put('y',plate(pk,.3,.7,172,188,.004,{r:6,nu:10,nv:8}))}
+  return P})().map(([m,g])=>[m,g.index?g.toNonIndexed():g,new T.Matrix4()]);
 function join(list,smooth){let n=0;for(const p of list)n+=p[1].attributes.position.count;const o={position:new Float32Array(n*3),normal:new Float32Array(n*3)},sn=smooth&&new Float32Array(n*3);let k=0;
   for(const[,g0,m]of list){const g=g0.clone().applyMatrix4(m),a=g.attributes.position.array,b=g.attributes.normal.array;o.position.set(a,k);o.normal.set(b,k);
     if(smooth){const h={},key=i=>[0,1,2].map(j=>Math.round(a[i+j]*2000)).join();for(let i=0;i<a.length;i+=3){const v=h[key(i)]||(h[key(i)]=[0,0,0]);v[0]+=b[i];v[1]+=b[i+1];v[2]+=b[i+2]}for(let i=0;i<a.length;i+=3){const v=h[key(i)],l=Math.hypot(...v)||1;sn[k+i]=v[0]/l;sn[k+i+1]=v[1]/l;sn[k+i+2]=v[2]/l}}k+=a.length}
   const g=new T.BufferGeometry();for(const q in o)g.setAttribute(q,new T.BufferAttribute(o[q],3));if(sn)g.setAttribute('sn',new T.BufferAttribute(sn,3));return g}
 const st={stencilWrite:true,stencilRef:1,stencilZPass:T.ReplaceStencilOp};
-const BM={w:std('#e6e6e2',{roughness:.42,...st}),k:std('#1a1b1e',{roughness:.5,metalness:.25,...st}),g:std('#6a6f76',{roughness:.35,metalness:.75,...st}),y:std('#f6f600',{emissive:'#f6f600',emissiveIntensity:.55,roughness:.5,...st}),v:std('#07080a',{roughness:.12,metalness:.6,...st})};
+/* what the shiny parts reflect: a dark room with soft lights */
+const env=(()=>{const E=new T.Scene(),bx=(w,h,d,x,y,z,col,k)=>{const m=new T.Mesh(new T.BoxBufferGeometry(w,h,d),new T.MeshBasicMaterial({color:lin(col).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);E.add(m)};
+  bx(20,12,20,0,0,0,'#3a3f48',.5);bx(9,.2,2,0,5.4,2,'#fff',9);bx(.2,5,2,-8,1,3,'#dfe8ff',4);bx(.2,4,1.4,8,1.5,4,'#fff3d8',4);bx(6,.2,1.2,0,5,-6,'#fff',6);bx(18,.2,18,0,-5,0,'#15161a',1);const g=new T.PMREMGenerator(R),t=g.fromScene(E,.03).texture;g.dispose();return t})();
+const BM={w:new T.MeshPhysicalMaterial({color:lin('#e9e8e3'),roughness:.34,clearcoat:.55,clearcoatRoughness:.22,envMap:env,envMapIntensity:.55,...st})};
+for(const[k,c,m,q,e]of[['k','#1a1b1e',.1,.55,.7],['k2','#24262a',.2,.5,.7],['g','#7b8088',.85,.32,.7],['v','#07080a',.6,.06,1.5]])BM[k]=std(c,{metalness:m,roughness:q,envMap:env,envMapIntensity:e,...st});
+BM.y=std('#f6f600',{emissive:'#f6f600',emissiveIntensity:.55,roughness:.5,...st});
 const BG={};for(const m in BM)BG[m]=join(P.filter(p=>p[0]===m));const shell=join(P,1);
 const badge=std('#fff',{map:markT('#f6f600'),transparent:true,roughness:.6,...st});
 const U={col:{value:new T.Color()},res:{value:new T.Vector2(1,1)},px:{value:2.5}};
 const line=new T.ShaderMaterial({uniforms:U,vertexShader:'attribute vec3 sn;uniform vec2 res;uniform float px;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);vec3 n=normalMatrix*sn;vec2 d=normalize(n.xy+vec2(1e-5));p.xy+=d*px*2./res*p.w;gl_Position=p;}',fragmentShader:'uniform vec3 col;void main(){gl_FragColor=vec4(col,1.);}',stencilWrite:true,stencilRef:1,stencilFunc:T.NotEqualStencilFunc,toneMapped:false});
 function robot(){const g=new T.Group();for(const m in BG){const e=new T.Mesh(BG[m],BM[m]);e.castShadow=e.receiveShadow=true;e.renderOrder=1;g.add(e)}
-  const b=new T.Mesh(markG(.15),badge);b.position.set(0,1.325,.152);b.renderOrder=1.5;g.add(b);const l=new T.Mesh(shell,line);l.renderOrder=2;g.add(l);S.add(g);return g}
+  const b=new T.Mesh(markG(.15),badge);b.scale.setScalar(.36);b.position.set(0,1.372,.139);b.renderOrder=1.5;g.add(b);const l=new T.Mesh(shell,line);l.renderOrder=2;g.add(l);S.add(g);return g}
 
 /* ---- behaviour ---- */
 const DST={near:8,mid:14,far:25};let zoom=2,dist='mid',move=false,yaw=0,pitch=0,run=0,last=0,on=false,w=1,h=1,shake=0;

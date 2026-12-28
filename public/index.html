@@ -219,7 +219,7 @@ html{overscroll-behavior-y:contain}
 .room.lock{cursor:none}.room canvas{position:absolute;inset:0;width:100%;height:100%}
 .room canvas{pointer-events:none}
 .under{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:14px}
-#hint{position:absolute;left:14px;bottom:12px;z-index:2;padding:6px 12px;background:#0d0d0dcc;color:var(--soft);font-size:14px;pointer-events:none;transition:opacity .3s}#hint.off{opacity:0}
+#hint{position:absolute;left:20px;bottom:18px;z-index:2;display:flex;align-items:center;gap:13px;color:#ffffffeb;font-size:16px;font-weight:550;line-height:1.2;text-shadow:0 0 3px #000,0 1px 10px #000,0 0 22px #000a;pointer-events:none;transition:opacity .3s}#hint::before{content:'';flex:none;width:3px;height:24px;background:var(--y);transform:skewX(-16.2deg)}#hint b{margin-right:.2em;color:#fff;font-weight:700}#hint.off{opacity:0}@media(max-width:760px){#hint{left:16px;bottom:14px;font-size:15px;gap:11px}}
 .room.ms{outline:0!important}
 html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header,.v,.band,footer,button,label,summary,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -258,7 +258,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 @media(max-width:900px){.under{order:2}.pan{display:contents}.pan>*{order:3}.pan>.ph{order:1}.pan>.set,#sets{margin-top:0}.ph+.set[hidden]+div>.set:first-child{margin-top:0}.bld{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:0}.stage{display:contents}.room{position:sticky;top:99px;z-index:5;height:38vh;min-height:240px;border-radius:0;margin-inline:calc(-1*clamp(16px,3vw,32px))}.under{margin-top:-8px}.under{gap:12px 18px}.under>:first-child{flex:1 0 100%}}
 </style>
 <div id="v-builder" class="v" hidden><div class="w bld">
-  <div class="stage"><div class="room" id="room" tabindex="0" role="application" aria-label="3D practice range. Click to enter, move the mouse to aim, left click to shoot. On a phone, drag to aim and tap to shoot."><canvas id="g3"></canvas><canvas id="rc"></canvas><span id="score" role="status">Hit the head</span><button class="b" id="bk" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.500 5.500 9l5.500 5.500"/></svg>Back</button><span id="hint">Drag to look, tap to shoot</span><span id="boom" class="wm" aria-hidden="true">Headshot</span></div>
+  <div class="stage"><div class="room" id="room" tabindex="0" role="application" aria-label="3D practice range. Click to enter, move the mouse to aim, left click to shoot. On a phone, drag to aim and tap to shoot."><canvas id="g3"></canvas><canvas id="rc"></canvas><span id="score" role="status">Hit the head</span><button class="b" id="bk" hidden><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.500 5.500 9l5.500 5.500"/></svg>Back</button><span id="hint"><span>Drag to look, tap to shoot</span></span><span id="boom" class="wm" aria-hidden="true">Headshot</span></div>
     <div class="under"><div><h3>Map</h3><div class="seg walls"></div></div><div class="en"><h3>Bot outline</h3><div class="hls" id="hl"></div></div><div class="en"><h3>Distance</h3><div class="seg" id="dist"></div></div><div class="en"><h3>Bots</h3><div class="seg" id="mv"></div></div><div><h3>Zoom</h3><div class="seg" id="zoom"></div></div></div></div>
   <div class="pan"><div class="ph"><h1 id="bn">Builder</h1><p id="bs"></p>
     <div class="cd"><output id="code" tabindex="0" aria-label="Crosshair code"></output><button class="b pri" id="bcopy">Copy code</button></div>
@@ -630,7 +630,7 @@ async function range(){
   if(RG){RG.on(inView);return}if(asked)return;asked=true;$('score').textContent='Loading the range';rm.classList.add('ld0');
   try{await script('/three.min.js');await script('range.js');
     RG=NSRange($('g3'),{mark:document.querySelector('#ns path').getAttribute('d')});RG.zoom(zoom);RG.dist(dist);RG.move(!!moving);RG.wall(wall);RG.hl(HLC[hl]);RG.size(rm.clientWidth,rm.clientHeight);RG.on(inView);$('score').textContent='Hit the head';requestAnimationFrame(()=>rm.classList.remove('ld0'))}
-  catch{RG=null;rm.classList.remove('ld0');$('g3').hidden=true;$('score').textContent='3D is off here';$('hint').textContent='This browser could not start 3D, so this is a still picture'}}
+  catch{RG=null;rm.classList.remove('ld0');$('g3').hidden=true;$('score').textContent='3D is off here';tip('','This browser could not start 3D, so this is a still picture')}}
 /* one game pixel is one screen pixel at 1x */
 const px1=()=>zoom;
 function room(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
@@ -641,14 +641,15 @@ function room(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
   draw(x,X,Y,cur.P,px1()*d,err);if(err>0){err=Math.max(0,err-.06);room()}else ring=0})}
 function fire(){
   err=1;ring=0;if(!RG)return room();
-  const hit=RG.shoot();shots++;$('hint').classList.add('off');
+  const hit=RG.shoot();shots++;if(!locked()&&!free)$('hint').classList.add('off');
   if(hit==='head'){hits++;ring=1;const b=$('boom');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
   $('score').textContent=hits?`${hits} ${hits===1?'headshot':'headshots'} in ${shots} ${shots===1?'shot':'shots'}`:hit==='body'?'Body shot. Go higher':'Missed. Aim for the head';room()}
 /* touch and mouse: drag looks, a tap shoots. A mouse click also locks the pointer, like in a match */
-let dn=null,free=false,inside=false,pushx=0,pushy=0,edge=0,tipT=0;const TURN=.45,locked=()=>document.pointerLockElement===rm;
-const tip=(t,ms)=>{const h=$('hint');h.textContent=t;h.classList.remove('off');clearTimeout(tipT);if(ms)tipT=setTimeout(()=>h.classList.add('off'),ms)};
+let dn=null,free=false,inside=false,pushx=0,pushy=0,edge=0;const TURN=.45,locked=()=>document.pointerLockElement===rm;
+const tip=(b,t)=>{const h=$('hint'),x=mk('span');if(b)x.append(mk('b','',b),t&&' ');x.append(t);if(h.textContent===x.textContent)return;h.classList.remove('off');h.replaceChildren(x);anim(x,{opacity:[0,1]},{duration:320,easing:'ease'})};
+const idle=()=>hover?tip('Click to enter',''):tip('','Drag to look, tap to shoot'),leave=()=>{free=inside=false;idle()};
 /* mouse: a click goes in, then moving aims and the left button fires. If the browser will not hold the pointer, moving over the range still aims and its edges keep turning */
-const goFree=()=>{if(free)return;free=true;if(hover)tip('Move to aim, left click to shoot',3500)};
+const goFree=()=>{if(free)return;free=true;if(hover)tip('Esc','to exit')};
 function enter(){if(!RG)return;if(!rm.requestPointerLock)return goFree();try{let p;try{p=rm.requestPointerLock({unadjustedMovement:true})}catch{p=rm.requestPointerLock()}
   p?.catch?.(e=>{if(e?.name==='NotSupportedError'){const q=rm.requestPointerLock();q?.catch?.(goFree)}else if(!locked())goFree()})}catch{goFree()}setTimeout(()=>{if(!locked())goFree()},700)}
 function push(){edge=0;if(!free||!inside||locked()||!(pushx||pushy))return;RG?.turn(pushx*14,pushy*9,1);edge=requestAnimationFrame(push)}
@@ -663,10 +664,12 @@ for(const k of['touchstart','touchmove','touchend'])rm.addEventListener(k,take,{
 for(const k of['contextmenu','selectstart','dragstart','gesturestart','dblclick'])rm.addEventListener(k,e=>e.preventDefault());
 rm.addEventListener('pointerdown',()=>{const q=getSelection();if(q&&!q.isCollapsed)q.removeAllRanges()});
 document.addEventListener('pointerlockerror',goFree);document.addEventListener('keydown',e=>{if(e.key==='Tab')rm.classList.remove('ms')});
-document.addEventListener('pointerlockchange',()=>{const l=locked();rm.classList.toggle('lock',l);if(l){free=false;tip('Left click to shoot. Esc to leave',4000)}else if(hover&&!free)tip('Click to enter the range')});
-if(hover)$('hint').textContent='Click to enter the range';
+document.addEventListener('pointerlockchange',()=>{const l=locked();rm.classList.toggle('lock',l);if(l){free=false;tip('Esc','to exit')}else if(!free)idle()});
+/* where the browser does not lend the mouse, Esc still has to let go */
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&free)leave()});
+idle();
 rm.onkeydown=e=>{const k={ArrowLeft:[-14,0],ArrowRight:[14,0],ArrowUp:[0,-14],ArrowDown:[0,14]}[e.key];if(k){e.preventDefault();RG?.look(...k)}else if(e.key===' '||e.key==='Enter'){e.preventDefault();fire()}};
-const rmo=new IntersectionObserver(e=>{inView=e[0].isIntersecting;if(inView)range();else RG?.on(false)});rmo.observe(rm);
+const rmo=new IntersectionObserver(e=>{inView=e[0].isIntersecting;if(inView)range();else{RG?.on(false);if(free)leave()}});rmo.observe(rm);
 document.addEventListener('visibilitychange',()=>RG?.on(inView&&!document.hidden));
 const ro=new ResizeObserver(()=>{RG?.size(rm.clientWidth,rm.clientHeight);room()});ro.observe(rm);
 
