@@ -112,8 +112,8 @@ nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]{box-shadow:
 </style>
 <div id="sp" aria-hidden="true"><div class="sk"></div><div class="k"><svg viewBox="0 0 603 277"><path d="M93 0H189L213.500 155 236 77H316L258 277H156L133 122 56 388Q27 357 0 319Z"/><path d="M259 0H338L318 72H238Z"/><path d="M348 0H603Q580 41 554 72H328Z"/><path d="M326 77H409Q404 86 404.500 95L411 102Q414 105 418 105H498C525 105 547 143 547 188 547 229 517 277 489 277H268L288 207H461Q468 207 468.500 191 469 173 464 173H380C347 173 318 124 326 77Z"/></svg><span class="s"></span><span class="x wm"><i>Valorant</i><i>Crosshairs</i></span></div></div>
 <header><div class="w">
-  <a class="logo wm" href="#home" aria-label="NoScope Valorant Crosshairs, home"><svg aria-hidden="true"><use href="#ns"/></svg><span class="lk"><i>Valorant</i><i>Crosshairs</i></span></a>
-  <nav aria-label="Main"><a href="#library">Library</a><a href="#builder">Builder</a><a href="#random">Random</a><a href="#guide">Guide</a></nav>
+  <a class="logo wm" href="/" aria-label="NoScope Valorant Crosshairs, home"><svg aria-hidden="true"><use href="#ns"/></svg><span class="lk"><i>Valorant</i><i>Crosshairs</i></span></a>
+  <nav aria-label="Main"><a href="/library">Library</a><a href="/builder">Builder</a><a href="/random">Random</a><a href="/guide">Guide</a></nav>
   <a class="b dcb" href="https://discord.gg/EttmFjhhq5"><svg aria-hidden="true"><use href="#dc"/></svg>Discord</a>
 </div><span id="pull" aria-hidden="true"><svg viewBox="-17 -17 34 34"><rect x="-1.5" y="-7" width="3" height="7"/><rect x="-1.5" y="0" width="3" height="7"/><rect x="-7" y="-1.5" width="7" height="3"/><rect x="0" y="-1.5" width="7" height="3"/></svg></span></header>
 
@@ -169,7 +169,7 @@ html{overscroll-behavior-y:contain}
       <div class="chips" id="chips" aria-label="Popular players"></div>
     </div><section class="good" aria-labelledby="goodh"><div class="gh2"><div><h2 id="goodh">Good ones to start with</h2><p id="gnext">New picks in <span class="tm" id="tm" role="timer"></span></p></div><button class="ic2" id="goodb" aria-label="Show other good crosshairs"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-dice"/></svg></button></div><div class="gset" id="good"></div></section></div></section>
   <div class="w">
-    <section class="sec"><div class="head"><div><h2>What the pros run</h2><p>A month shows when that code was last listed. Pros switch often.</p></div><a class="b" href="#library" data-go="p">All pro codes</a></div><div class="pros" id="feat"></div></section>
+    <section class="sec"><div class="head"><div><h2>What the pros run</h2><p>A month shows when that code was last listed. Pros switch often.</p></div><a class="b" href="/library" data-go="p">All pro codes</a></div><div class="pros" id="feat"></div></section>
     <section class="sec"><div class="head"><h2>Browse by shape</h2></div><div class="shapes" id="shapes"></div></section>
     <section class="sec"><div class="head"><h2>Getting a code into the game</h2></div><ol class="steps"><li><b>Copy the code</b>Every crosshair here has a copy button.</li><li><b>Open Settings, Crosshair</b>Works from the menu or mid-match.</li><li><b>Press the import arrow</b>It points down, next to Crosshair Profile.</li><li><b>Paste and import</b>Then give the profile a name.</li></ol></section>
   </div>
@@ -219,7 +219,7 @@ html{overscroll-behavior-y:contain}
 .room.lock{cursor:none}.room canvas{position:absolute;inset:0;width:100%;height:100%}
 .room canvas{pointer-events:none}
 .under{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:14px}
-#hint{position:absolute;left:20px;bottom:18px;z-index:2;display:flex;align-items:center;gap:13px;color:#ffffffeb;font-size:16px;font-weight:550;line-height:1.2;text-shadow:0 0 3px #000,0 1px 10px #000,0 0 22px #000a;pointer-events:none;transition:opacity .3s}#hint::before{content:'';flex:none;width:3px;height:24px;background:var(--y);transform:skewX(-16.2deg)}#hint b{margin-right:.2em;color:#fff;font-weight:700}#hint.off{opacity:0}@media(max-width:760px){#hint{left:16px;bottom:14px;font-size:15px;gap:11px}}
+#hint{position:absolute;left:20px;bottom:18px;z-index:2;display:flex;align-items:center;gap:13px;color:#ffffffeb;font-size:16px;font-weight:550;line-height:1.2;text-shadow:0 1px 3px #00000047;pointer-events:none;transition:opacity .3s}#hint::before{content:'';flex:none;width:3px;height:24px;background:var(--y);transform:skewX(-16.2deg)}#hint b{margin-right:.2em;color:#fff;font-weight:700}#hint.off{opacity:0}@media(max-width:760px){#hint{left:16px;bottom:14px;font-size:15px;gap:11px}}
 .room.ms{outline:0!important}
 html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header,.v,.band,footer,button,label,summary,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -478,7 +478,7 @@ function tile(o,max=4){ // o: {P,c,name,sub,look}
 const lookTile=l=>{const m=l.rows[0],n=l.names.length;return{P:l.P,c:m.c,name:l.name,sub:n>1?(l.names.includes(l.name)?`and ${num(n-1)} more`:`${l.names[0]} +${num(n-1)}`):l.name===l.title?sig(l):l.title,look:l}};
 /* opening one loads a copy: the library entry itself never changes */
 let base=null,from='';
-function openIt(o){base={c:o.c,n:o.name,s:KN[o.look?o.look.k:kind(o.P)]+', '+cn(o.P).toLowerCase()};who(o.look);load(o.c);baseUI();if(location.hash!=='#builder'){from=view0;location.hash='builder'}}
+function openIt(o){base={c:o.c,n:o.name,s:KN[o.look?o.look.k:kind(o.P)]+', '+cn(o.P).toLowerCase()};who(o.look);load(o.c);baseUI();if(location.hash!=='#builder'){from=view0;goTo('builder')}}
 function baseUI(){const e=base&&code!==base.c;$('bn').textContent=base?base.n:'Builder';$('bs').textContent=base?(e?'Your version. The original is safe.':base.s):'Start fresh or open one from the library.';$('reset').textContent=base?'Original':'Reset';$('reset').disabled=code===(base?base.c:START)}
 function who(l){const W=$('who'),L=l?l.rows.flatMap(r=>r.n.map(n=>[n,r.d?.[n],r.c])):[];W.hidden=L.length<2;if(L.length<2)return;W.open=false;W.querySelector('summary').textContent=`Listed under ${num(L.length)} names`;const D=W.querySelector('div');D.replaceChildren();
   const add=(a,z)=>{for(const[n,d,c]of L.slice(a,z)){const l=mk('div'),t=mk('span','',n);if(d)t.append(mk('em','',d));const k=mk('button','ic');k.innerHTML=ico('copy');k.setAttribute('aria-label','Copy the code listed under '+n);k.onclick=()=>copy(c);l.append(t,k);D.append(l)}};
@@ -589,7 +589,7 @@ function suggest(){const v=$('hq').value.trim(),b=$('sug');if(!LOOKS.length){b.h
 let st;$('hq').oninput=()=>{clearTimeout(st);st=setTimeout(suggest,60)};$('hq').onfocus=suggest;
 document.addEventListener('pointerdown',e=>{if(!$('hf').contains(e.target))$('sug').hidden=true});
 $('hf').onkeydown=e=>{const b=$('sug');if(e.key==='Escape')b.hidden=true;if(b.hidden||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const L=[$('hq'),...b.querySelectorAll('button')],i=L.indexOf(document.activeElement);L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()};
-const goFind=v=>{clear();F.q=low(v);$('q').value=v.trim();$('sug').hidden=true;clearTimeout(st);ask1();lib();location.hash='library'};
+const goFind=v=>{clear();F.q=low(v);$('q').value=v.trim();$('sug').hidden=true;clearTimeout(st);ask1();lib();goTo('library')};
 $('chips').append(...['TenZ','aspas','Demon1','yay'].map(t=>{const b=mk('button','',t);b.type='button';b.onclick=()=>goFind(t);return b}));
 
 
@@ -608,7 +608,7 @@ const edit=(k,v)=>{cur.P[k]=v;code=build(cur);paint()},custom=v=>{cur.P.c=8;cur.
 $('sets').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k&&!/^(cp|hx)$/.test(e.target.id))return;before??=code;if(k)edit(k,e.target.type==='checkbox'?+e.target.checked:+e.target.value);else if(/^#?[0-9a-f]{6}$/i.test(e.target.value))custom(e.target.value)});
 $('sets').addEventListener('change',()=>{if(before!==null&&before!==code){past.push(before);$('undo').disabled=false}before=null;store()});
 $('cs').onclick=e=>{const c=e.target.dataset.c;if(c!==undefined){past.push(code);edit('c',+c);store()}};
-$('undo').onclick=()=>{if(past.length)load(past.pop(),false)};$('reset').onclick=()=>load(base?base.c:START);$('bk').onclick=()=>{back=true;location.hash=from||'library'};for(const k of['pointerdown','pointerup','click'])$('bk').addEventListener(k,e=>e.stopPropagation());$('bcopy').onclick=async()=>{if(await copy(code))done($('bcopy'))};
+$('undo').onclick=()=>{if(past.length)load(past.pop(),false)};$('reset').onclick=()=>load(base?base.c:START);$('bk').onclick=()=>{back=true;goTo(from||'library')};for(const k of['pointerdown','pointerup','click'])$('bk').addEventListener(k,e=>e.stopPropagation());$('bcopy').onclick=async()=>{if(await copy(code))done($('bcopy'))};
 $('pf').onsubmit=e=>{e.preventDefault();$('perr').textContent=load($('incode').value)?(base=null,who(),baseUI(),''):'That is not a full crosshair code. Copy it again from the first 0 to the end.'};
 function paint(){baseUI();const P=cur.P,h=hex(P);$('code').textContent=code;$('undo').disabled=!past.length;$('tail').hidden=!cur.tail;
   for(const i of inputs){const v=P[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else{i.value=v;i.style.setProperty('--p',(i.value-i.min)/(i.max-i.min)*100+'%');i.nextElementSibling.textContent=+(+v).toFixed(2)}}
@@ -793,12 +793,19 @@ const L=(d,x,y,t,a='start')=>`<path d="${d}" fill="none" stroke="#8f8f8e" stroke
 $('anat').innerHTML=s+L('M320 160v-14M320 153h80M400 160v-14',360,136,'Length','middle')+L('M106 185h-14M99 185v40M106 225h-14',84,210,'Thickness','end')+L('M294 205h12M300 205v60M294 265h12M300 254l28 12',334,272,'Offset')+L('M240 185L186 112',180,104,'Center dot','end')+L('M286 330L334 342',340,347,'Outline')}
 /* ---------- views ---------- */
 const V=$$('.v').map(v=>v.id.slice(2));
-let view0='home',back=false;const ypos={};
-function route(first){const id=V.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(first!==true)ypos[view0]=lastY;for(const v of V)$('v-'+v).hidden=v!==id;for(const a of $$('header nav a'))a.getAttribute('href')==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+let view0='home',back=false;const ypos={},PATHS=true;
+const here=()=>{const p=(PATHS&&location.pathname!=='/'?location.pathname:location.hash).slice(1);return V.includes(p)?p:'home'};
+const goTo=id=>{if(!PATHS){location.hash=id;return}if(here()===id&&id===view0)return scrollTo({top:0,behavior:'smooth'});history.pushState(null,'',id==='home'?'/':'/'+id);turnTo()};
+const NAMES0={"library": "Library", "builder": "Builder", "random": "Random", "guide": "Guide"},TITLE=document.title;
+function route(first){const id=here();document.title=NAMES0[id]?NAMES0[id]+' | '+TITLE:TITLE;document.querySelector('link[rel=canonical]').href=location.origin+(id==='home'?'/':'/'+id);if(first!==true)ypos[view0]=lastY;for(const v of V)$('v-'+v).hidden=v!==id;for(const a of $$('header nav a'))a.getAttribute('href').slice(1)===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   $('bk').hidden=!(id==='builder'&&from);if(first!==true)scrollTo(0,back?ypos[id]||0:0);back=false;view0=id;lastY=scrollY;if(id==='builder')opened.then(()=>view0==='builder'&&room());}
 let lastY=0;addEventListener('scroll',()=>lastY=scrollY,{passive:true});
 const page=document.querySelector('main');let rt,ra;
-addEventListener('hashchange',()=>{if(still)return route();clearTimeout(rt);ra?.cancel();ra=page.animate({opacity:0},{duration:150,fill:'forwards',easing:'ease'});rt=setTimeout(()=>{route();ra.cancel();ra=page.animate({opacity:[0,1]},{duration:420,easing:'ease'})},155)});
+const turnTo=()=>{if(still)return route();clearTimeout(rt);ra?.cancel();ra=page.animate({opacity:0},{duration:150,fill:'forwards',easing:'ease'});rt=setTimeout(()=>{route();ra.cancel();ra=page.animate({opacity:[0,1]},{duration:420,easing:'ease'})},155)};
+addEventListener('popstate',()=>{back=true;turnTo()});history.scrollRestoration='manual';
+/* old links with a hash still open the right page, and the hash goes away */
+if(location.hash){const h=location.hash.slice(1);history.replaceState(null,'',V.includes(h)&&h!=='home'?'/'+h:location.pathname)}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target)return;const id=a.getAttribute('href').slice(1)||'home';if(V.includes(id)){e.preventDefault();goTo(id)}});
 anim(page,{opacity:[0,1]},{duration:500,easing:'ease'});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go],[data-shape]');if(g){clear();if(g.dataset.go)F.t=g.dataset.go;else F.k=g.dataset.shape;lib()}});
 
@@ -850,7 +857,7 @@ function ready(rows){
   for(const l of m.values()){l.r=reach(l.P);l.z=size(l.r);l.k=l.rows.some(r=>r.t==='f')?'art':kind(l.P);l.names=[...new Set(l.rows.flatMap(r=>r.n))];for(const r of l.rows){r.l=r.n.map(n=>n.toLowerCase());for(const n of r.n){const k=n.toLowerCase(),e=NAMES.get(k);if(e){e.c++;if('psfc'.indexOf(r.t)<'psfc'.indexOf(e.t))e.t=r.t}else NAMES.set(k,{n,c:1,t:r.t,P:l.P})}}describe(l);l.name=l.k!=='art'&&l.names.length>=5?l.title:l.names[0]||l.title}
   LOOKS=[...m.values()];const n1=$('n1'),T=rows.length;if(still)n1.textContent=num(T);else{const t0=performance.now(),f=n=>{const k=Math.min(1,(n-t0)/900);n1.textContent=num(Math.round(T*(1-(1-k)**4)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
   ROWS=rows;for(const id of['feat','shapes','lg'])$(id).classList.remove('ld');$('feat').replaceChildren(...pros());
-  $('shapes').append(...[['cross','0;P;h;0;0l;4;0o;2;0a;1;0f;0;1b;0'],['plus','0;P;h;0;0l;4;0o;0;0a;1;0f;0;1b;0'],['dot','0;P;h;0;d;1;z;3;0b;0;1b;0'],['both','0;P;h;0;d;1;0l;3;0o;3;0a;1;0f;0;1b;0'],['layer','0;P;h;0;0l;3;0o;1;0a;1;0f;0;1l;2;1o;7;1a;0.5;1m;0;1f;0'],['art','0;P;c;4;t;2;o;1;d;1;z;3;a;0;f;0;0t;10;0l;2;0o;2;0a;1;0f;0;1b;0']].map(([k,c])=>{const a=mk('a');a.href='#library';a.dataset.shape=k;a.append(icon(parse(c).P,k==='art'?4:6),mk('b','',KN[k]),mk('span','',num(LOOKS.reduce((a,l)=>a+(l.k===k?l.rows.length:0),0))+' codes'));return a}));
+  $('shapes').append(...[['cross','0;P;h;0;0l;4;0o;2;0a;1;0f;0;1b;0'],['plus','0;P;h;0;0l;4;0o;0;0a;1;0f;0;1b;0'],['dot','0;P;h;0;d;1;z;3;0b;0;1b;0'],['both','0;P;h;0;d;1;0l;3;0o;3;0a;1;0f;0;1b;0'],['layer','0;P;h;0;0l;3;0o;1;0a;1;0f;0;1l;2;1o;7;1a;0.5;1m;0;1f;0'],['art','0;P;c;4;t;2;o;1;d;1;z;3;a;0;f;0;0t;10;0l;2;0o;2;0a;1;0f;0;1b;0']].map(([k,c])=>{const a=mk('a');a.href='/library';a.dataset.shape=k;a.append(icon(parse(c).P,k==='art'?4:6),mk('b','',KN[k]),mk('span','',num(LOOKS.reduce((a,l)=>a+(l.k===k?l.rows.length:0),0))+' codes'));return a}));
   ask1();sheet();lib();reveal()}
 /* sections rise in as they are reached; only things below the fold wait */
 const rio=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target)}},{rootMargin:'0px 0px -7% 0px'});

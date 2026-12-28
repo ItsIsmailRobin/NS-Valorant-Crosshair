@@ -4,13 +4,26 @@
   "buildCommand": null,
   "installCommand": "",
   "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/(library|builder|random|guide)",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/(home|index.html)",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'self' 'sha256-l2UMOXTCvtwOqTrCwtpsaZszlt0imI/i2NCjXq0ttJA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'none'; script-src 'self' 'sha256-E/i0tgMy3EXw1cJYBv+268vKsdEncSAO6m7rqV7iuuc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         {
           "key": "X-Content-Type-Options",
