@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="NoScope"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website"><meta property="og:url" content="https://valorantcrosshairs.vercel.app/"><meta property="og:site_name" content="NoScope">
 <meta property="og:title" content="NoScope Valorant Crosshairs"><meta property="og:description" content="5,062 Valorant crosshair codes from pros, streamers and the community. Build your own, try it in a 3D range and copy the code.">
-<meta property="og:image" content="https://valorantcrosshairs.vercel.app/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The NoScope Valorant Crosshairs logo above a row of crosshairs">
+<meta property="og:image" content="https://valorantcrosshairs.vercel.app/share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The NoScope Valorant Crosshairs logo and six crosshairs on slanted bars of colour">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/crosshairs.json" as="fetch" crossorigin>
 <style>
@@ -101,7 +101,7 @@ nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]{box-shadow:
 </style>
 <style>
 /* opening: the mark comes first, moves left, the slanted line is cut, the words follow, all of it settles in the header */
-#sp{position:fixed;inset:0;z-index:100;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default;animation:spgone .3s 9s forwards}@keyframes spgone{to{opacity:0;visibility:hidden}}
+#sp{position:fixed;inset:0;z-index:100;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default;animation:spgone .3s 20s forwards}@keyframes spgone{to{opacity:0;visibility:hidden}}
 #sp .sk{position:absolute;inset:0;background:var(--bg)}
 #sp .k{position:absolute;left:50%;top:44%;font-size:min(5.9vw,36px);width:14.6em;height:1.746em;margin:-.873em 0 0 -7.3em;white-space:nowrap;transform-origin:0 0}
 #sp svg{position:absolute;left:0;top:0;width:7.982em;height:3.667em;overflow:visible;fill:#fff;transform-origin:0 0;opacity:0}
@@ -800,13 +800,15 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go],[data-
 
 /* ---------- opening ---------- */
 const SPL=$('sp').cloneNode(true);
-async function splash(work){
+async function splash(work,load){
   let e=$('sp');const again=!!work;if(again){if(e)return;e=SPL.cloneNode(true);document.body.append(e)}if(!e)return;
   const q=s=>e.querySelector(s),k=q('.k'),m=q('svg'),out='cubic-bezier(.2,.75,.2,1)',io='cubic-bezier(.65,0,.2,1)',mv=(n,f,d,t,z=out)=>n.animate(f,{duration:d,delay:t,easing:z,fill:'both'});let gone=false;
-  root.classList.add('opening');e.onclick=()=>end(1);m.style.transform='translate(3.309em,-1.6em) scale(1)';
-  if(again){mv(q('.sk'),[{opacity:0},{opacity:1}],220,0,'ease');await new Promise(f=>setTimeout(f,240));try{work()}catch{}await calmed();if(gone)return}
-  const t=850;
-  mv(m,[{opacity:0},{opacity:1}],650,100,'ease');
+  root.classList.add('opening');e.style.animation='none';m.style.transform='translate(3.309em,-1.6em) scale(1)';
+  if(again)mv(q('.sk'),[{opacity:0},{opacity:1}],220,0,'ease');else await calmed();
+  /* first the mark, with nothing else going on; the heavy work is done while it stands still */
+  await mv(m,[{opacity:0},{opacity:1}],650,again?240:60,'ease').finished.catch(()=>0);
+  if(again)try{work()}catch{}else await load?.();await calmed();
+  const t=60;
   mv(m,[{transform:'translate(3.309em,-1.6em) scale(1)'},{transform:'translate(0,0) scale(.4762)'}],540,t+110,io);
   mv(q('.s'),[{clipPath:'inset(0 -1em 100% -1em)'},{clipPath:'inset(0 -1em 0 -1em)'}],250,t+500,'cubic-bezier(.5,0,.2,1)');
   const w=[...e.querySelectorAll('.x i')].map((i,n)=>mv(i,[{transform:'translateX(-103%)'},{transform:'none'}],480,t+620+n*60));
@@ -849,8 +851,8 @@ const start=d=>{
   if(['dark','sand','snow','foliage'].includes(o.wall))setWall(o.wall);setHL(['red','purple','yellow'].includes(o.hl)?o.hl:'red');if(o.base&&typeof o.base.c==='string'&&parse(o.base.c))base={c:o.base.c,n:String(o.base.n),s:String(o.base.s)};if(typeof o.code==='string')load(o.code,false);
   for(const[id,n]of[['feat',16],['lg',18]]){$(id).classList.add('ld');$(id).append(...skel(n))}
   clock();$('good').append(...goodSet(dice(at),1));route(true);paint();roll();sheet();reveal();
-  let began=false;const dealt=fetch('crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
-  Promise.race([Promise.all([dealt,document.fonts?.load?.('750 36px Archivo','VC')]),new Promise(f=>setTimeout(f,1300))]).catch(()=>0).then(()=>{began=true;return calmed()}).then(()=>splash())};
+  let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
+  splash(null,()=>{mark();return Promise.race([Promise.all([dealt,document.fonts?.load?.('750 36px Archivo','VC')]),new Promise(f=>setTimeout(f,7000))]).catch(()=>0).then(()=>{began=true})}).finally(mark)};
 start();
 }
 </script>
