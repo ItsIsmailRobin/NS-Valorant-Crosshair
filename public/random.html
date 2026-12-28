@@ -765,14 +765,19 @@ const SIX=216e5,HALF=432e5,DAY=864e5,slot=()=>Math.floor(Date.now()/SIX);
 const dice=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mixUp=(a,f)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let goodSeen=new Set();
-function goodSet(f,fixed){ // twelve that differ in colour and in size
+function goodPick(f,fixed){ // twelve that differ in colour and in size
   const D=mixUp(DECK.map((d,i)=>[d,i]),f),ink=new Set(),tp=new Set(),out=[];if(goodSeen.size>1000)goodSeen=new Set();
-  for(const k of['cross','plus','cross','dot','cross','both','plus','cross','dot','cross','both','cross']){const free=([d,i])=>d.k===k&&!ink.has(d.i)&&(fixed||!goodSeen.has(i)),x=D.find(q=>free(q)&&!tp.has(q[0].t))||D.find(free)||D.find(([d])=>d.k===k);ink.add(x[0].i);tp.add(x[0].t);goodSeen.add(x[1]);out.push(say(x[0]))}
-  return out.map((o,i)=>{const e=tile({P:parse(o.c).P,c:o.c,name:o.n,sub:o.s},4);e.style.setProperty('--i',i);return e})}
+  for(const k of['cross','plus','cross','dot','cross','both','plus','cross','dot','cross','both','cross']){const free=([d,i])=>d.k===k&&!ink.has(d.i)&&(fixed||!goodSeen.has(i)),x=D.find(q=>free(q)&&!tp.has(q[0].t))||D.find(free)||D.find(([d])=>d.k===k);ink.add(x[0].i);tp.add(x[0].t);goodSeen.add(x[1]);out.push(x[1])}
+  return out}
+/* everybody gets the set of this turn, unless they dealt their own during it */
+const mine=()=>{try{const m=JSON.parse(localStorage.getItem('ns-good'));if(m.s===slot()&&m.i.length===12&&m.i.every(i=>DECK[i]))return m.i}catch{}};
+const goodSet=()=>goodTiles(mine()||goodPick(dice(slot()),1)),ownSet=()=>{const i=goodPick(Math.random);try{localStorage.setItem('ns-good',JSON.stringify({s:slot(),i}))}catch{}return goodTiles(i)};
+function goodTiles(L){
+  return L.map(x=>say(DECK[x])).map((o,i)=>{const e=tile({P:parse(o.c).P,c:o.c,name:o.n,sub:o.s},4);e.style.setProperty('--i',i);return e})}
 /* dim the old ones, then bring the new ones in */
 const swap=(id,put)=>{const g=$(id);if(still||!g.children.length)return put();if(g.classList.contains('ld'))return;g.classList.add('ld');setTimeout(()=>{g.classList.remove('ld');put()},WAIT)};
 const good=f=>$('good').replaceChildren(...f());
-$('goodb').onclick=()=>{if($('good').classList.contains('ld'))return;turn1($('goodb'));swap('good',()=>good(()=>goodSet(Math.random)))};
+$('goodb').onclick=()=>{if($('good').classList.contains('ld'))return;turn1($('goodb'));swap('good',()=>good(ownSet))};
 let ROWS=[],at=slot();
 function pros(){
   if(!ROWS.length)return[];const by=new Map();
@@ -790,7 +795,7 @@ function clock(){
   const l=Math.ceil((SIX-Date.now()%SIX)/1e3)%21600,p=[l/3600,l/60%60,l%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join('');CELLS.forEach((c,i)=>digit(c,p[i]));
   if(minute!==Math.floor(l/60)){minute=Math.floor(l/60);T6.setAttribute('aria-label',`${Math.floor(minute/60)} hours ${minute%60} minutes`)}
   if(today!==(today=Math.floor(Date.now()/DAY)))newDay();
-  if(slot()!==at){at=slot();turn1($('goodb'));swap('good',()=>good(()=>goodSet(dice(at),1)))}
+  if(slot()!==at){at=slot();turn1($('goodb'));swap('good',()=>good(goodSet))}
   if(half!==(half=Math.floor(Date.now()/HALF)))swap('feat',()=>$('feat').replaceChildren(...pros()))}
 (function beat(){setTimeout(()=>{if(!document.hidden)clock();beat()},1000-Date.now()%1000+8)})();document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
 $('sheetb').onclick=()=>{if($('sheet').classList.contains('ld'))return;turn1($('sheetb'));swap('sheet',sheet)};
@@ -907,7 +912,7 @@ const start=d=>{
   let o={};try{o=JSON.parse(localStorage.getItem('headlevel'))||{}}catch{}o={...o,...(d||{})};
   if(['dark','sand','snow','foliage'].includes(o.wall))setWall(o.wall);setHL(['red','purple','yellow'].includes(o.hl)?o.hl:'red');if(o.base&&typeof o.base.c==='string'&&parse(o.base.c))base={c:tidy(o.base.c),n:String(o.base.n),s:String(o.base.s)};if(typeof o.code==='string')load(o.code,false);
   for(const[id,n]of[['feat',16],['lg',18]]){$(id).classList.add('ld');$(id).append(...skel(n))}
-  clock();$('good').append(...goodSet(dice(at),1));route(true);paint();roll();sheet();reveal();
+  clock();$('good').append(...goodSet());route(true);paint();roll();sheet();reveal();
   let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('/crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{if(phase)await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
   splash(null,()=>{mark();return Promise.race([Promise.all([dealt,document.fonts?.load?.('750 36px Archivo','VC')]),new Promise(f=>setTimeout(f,7000))]).catch(()=>0).then(()=>{began=true})}).finally(mark)};
 start();
