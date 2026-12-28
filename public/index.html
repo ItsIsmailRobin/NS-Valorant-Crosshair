@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="NoScope"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website"><meta property="og:url" content="https://valorantcrosshairs.vercel.app/"><meta property="og:site_name" content="NoScope">
 <meta property="og:title" content="NoScope Valorant Crosshairs"><meta property="og:description" content="5,062 Valorant crosshair codes from pros, streamers and the community. Build your own, try it in a 3D range and copy the code.">
-<meta property="og:image" content="https://valorantcrosshairs.vercel.app/share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The NoScope Valorant Crosshairs logo and six crosshairs on slanted bars of colour">
+<meta property="og:image" content="https://valorantcrosshairs.vercel.app/share-2.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="2400"><meta property="og:image:height" content="1260"><meta property="og:image:alt" content="The NoScope Valorant Crosshairs logo on black, with soft yellow light and small crosshairs around it">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/crosshairs.json" as="fetch" crossorigin>
 <style>
@@ -347,7 +347,7 @@ footer .w{display:flex;align-items:center;height:80px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <section class="band rv"><div class="in"><div class="tx"><h2>Join NoScope on Discord</h2><p>Find teammates and share your crosshair. Jump into the next match.</p><a class="b" href="https://discord.gg/EttmFjhhq5"><svg aria-hidden="true"><use href="#dc"/></svg>Join the server</a></div><div class="bk"><svg viewBox="0 0 603 388" role="img" aria-label="NoScope logo"><path d="M93 0H189L213.500 155 236 77H316L258 277H156L133 122 56 388Q27 357 0 319Z"/><path d="M259 0H338L318 72H238Z"/><path d="M348 0H603Q580 41 554 72H328Z"/><path d="M326 77H409Q404 86 404.500 95L411 102Q414 105 418 105H498C525 105 547 143 547 188 547 229 517 277 489 277H268L288 207H461Q468 207 468.500 191 469 173 464 173H380C347 173 318 124 326 77Z"/></svg></div></div></section>
-<footer><div class="w"><div class="by"><svg viewBox="2.6 1.8 19.6 19.6" aria-hidden="true"><path d="M12.500 4.200H8.600a4.800 4.800 0 0 0-4.800 4.800v6.400a4.800 4.800 0 0 0 4.800 4.800H15a4.800 4.800 0 0 0 4.800-4.800v-3.900"/><circle cx="18.600" cy="5.400" r="3.300"/></svg><span>Design <i>&amp;</i> Developed By <a href="https://github.com/itsIsmailRobin/" target="_blank" rel="noopener">Revenger</a></span></div></div></footer>
+<footer><div class="w"><div class="by"><svg viewBox="2.6 1.8 19.6 19.6" aria-hidden="true"><path d="M12.500 4.200H8.600a4.800 4.800 0 0 0-4.800 4.800v6.400a4.800 4.800 0 0 0 4.800 4.800H15a4.800 4.800 0 0 0 4.800-4.800v-3.900"/><circle cx="18.600" cy="5.400" r="3.300"/></svg><span>Design <i>&amp;</i> Developed By <a href="https://rev71.vercel.app/" target="_blank" rel="noopener">Revenger</a></span></div></div></footer>
 <div id="toast" role="status"></div>
 
 <script>
@@ -799,14 +799,21 @@ anim(page,{opacity:[0,1]},{duration:500,easing:'ease'});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go],[data-shape]');if(g){clear();if(g.dataset.go)F.t=g.dataset.go;else F.k=g.dataset.shape;lib()}});
 
 /* ---------- opening ---------- */
-const SPL=$('sp').cloneNode(true);
+const SPL=$('sp').cloneNode(true);let phase=0;
+/* a phone browser may load the page before it shows it, or slide it up first: wait for that, or the start is missed */
+const onScreen=async()=>{
+  if(document.readyState!=='complete')await Promise.race([new Promise(f=>addEventListener('load',f,{once:true})),new Promise(f=>setTimeout(f,2500))]);
+  while(document.visibilityState!=='visible')await new Promise(f=>document.addEventListener('visibilitychange',f,{once:true}));
+  await new Promise(f=>setTimeout(f,500));await calmed()};
 async function splash(work,load){
   let e=$('sp');const again=!!work;if(again){if(e)return;e=SPL.cloneNode(true);document.body.append(e)}if(!e)return;
   const q=s=>e.querySelector(s),k=q('.k'),m=q('svg'),out='cubic-bezier(.2,.75,.2,1)',io='cubic-bezier(.65,0,.2,1)',mv=(n,f,d,t,z=out)=>n.animate(f,{duration:d,delay:t,easing:z,fill:'both'});let gone=false;
   root.classList.add('opening');e.style.animation='none';m.style.transform='translate(3.309em,-1.6em) scale(1)';
-  if(again)mv(q('.sk'),[{opacity:0},{opacity:1}],220,0,'ease');else await calmed();
+  if(again)mv(q('.sk'),[{opacity:0},{opacity:1}],220,0,'ease');else await onScreen();
+  phase=1;
   /* first the mark, with nothing else going on; the heavy work is done while it stands still */
-  await mv(m,[{opacity:0},{opacity:1}],650,again?240:60,'ease').finished.catch(()=>0);
+  mv(m,[{transform:'translate(3.668em,-1.435em) scale(.91)'},{transform:'translate(3.309em,-1.6em) scale(1)'}],950,again?240:60);
+  await mv(m,[{opacity:0},{opacity:1}],800,again?240:60,'ease').finished.catch(()=>0);await new Promise(f=>setTimeout(f,260));
   if(again)try{work()}catch{}else await load?.();await calmed();
   const t=60;
   mv(m,[{transform:'translate(3.309em,-1.6em) scale(1)'},{transform:'translate(0,0) scale(.4762)'}],540,t+110,io);
@@ -851,7 +858,7 @@ const start=d=>{
   if(['dark','sand','snow','foliage'].includes(o.wall))setWall(o.wall);setHL(['red','purple','yellow'].includes(o.hl)?o.hl:'red');if(o.base&&typeof o.base.c==='string'&&parse(o.base.c))base={c:o.base.c,n:String(o.base.n),s:String(o.base.s)};if(typeof o.code==='string')load(o.code,false);
   for(const[id,n]of[['feat',16],['lg',18]]){$(id).classList.add('ld');$(id).append(...skel(n))}
   clock();$('good').append(...goodSet(dice(at),1));route(true);paint();roll();sheet();reveal();
-  let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
+  let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{if(phase)await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
   splash(null,()=>{mark();return Promise.race([Promise.all([dealt,document.fonts?.load?.('750 36px Archivo','VC')]),new Promise(f=>setTimeout(f,7000))]).catch(()=>0).then(()=>{began=true})}).finally(mark)};
 start();
 }
