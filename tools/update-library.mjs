@@ -1,4 +1,4 @@
-// Once a month: look through public GitHub lists for crosshair codes the library does not have yet.
+// Once a month (see .github/workflows/library.yml): look through public GitHub lists for crosshair codes the library does not have yet.
 //   node tools/update-library.mjs          look, check and write
 //   node tools/update-library.mjs --dry    look and check only
 // Files from other repositories are only read as text. Nothing in them is ever run.

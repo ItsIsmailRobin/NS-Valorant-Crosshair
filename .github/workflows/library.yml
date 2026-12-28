@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "17 3 1 * *"
   workflow_dispatch:
+  # and once when the tool itself is changed, to see that it still works
+  push:
+    branches: [main]
+    paths: ["tools/*.mjs"]
 permissions:
   contents: write
 concurrency: library
