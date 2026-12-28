@@ -1,0 +1,30 @@
+name: Monthly library update
+# On the 1st of every month, 9:17 in the morning in Bangladesh. "Run workflow" in the Actions tab starts it by hand.
+on:
+  schedule:
+    - cron: "17 3 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: library
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Look for new crosshairs and check them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/update-library.mjs
+      - name: Check the result
+        run: node tools/check.mjs
+      - name: Save, which also puts it live
+        run: |
+          git config user.name "${{ github.repository_owner }}"
+          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+          git add public/crosshairs.json public/index.html public/site.webmanifest README.md tools/last-run.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Library: $(node -p "const s=require('./tools/last-run.json');s.added+' new codes, '+s.total+' in all'")"
+          git pull --rebase
+          git push
