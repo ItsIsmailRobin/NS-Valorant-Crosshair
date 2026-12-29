@@ -1,0 +1,39 @@
+NoScope Valorant Crosshairs - License
+
+Copyright (c) 2026 Ismail Robin (also known as Revenger, RevengerxD, Rev71).
+All rights reserved.
+
+This source is published so the work can be read and learned from. It is NOT
+open for reuse. Without written permission from the copyright holder you may
+not:
+
+  - copy, republish, mirror, host or redistribute this site or its source,
+    in whole or in part;
+  - use it, or a modified, re-skinned or rebranded version of it, for your
+    own site, product or service;
+  - remove, hide or change the author credit, this notice, or the "NoScope"
+    and "Revenger" names and the NS logo.
+
+Reading the source to learn from it is fine. So are short, clearly credited
+quotations for teaching or review.
+
+The crosshair codes in public/crosshairs.json are VALORANT settings shared by
+players and the community. They are not claimed by this license.
+
+Third-party components keep their own licenses and are NOT covered by the
+terms above:
+
+  - Three.js (public/three.min.js) - MIT License, (c) the three.js authors.
+  - Archivo (public/fonts/archivo*.woff2) - SIL Open Font License 1.1,
+    see public/fonts/Archivo-LICENSE.txt.
+  - JetBrains Mono (public/fonts/jetbrains-mono.woff2) - SIL Open Font
+    License 1.1, see public/fonts/JetBrainsMono-LICENSE.txt.
+
+VALORANT is a trademark of Riot Games, Inc. This is a fan project and is not
+made or endorsed by Riot Games.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED.
+
+For permission or licensing questions, contact the author through
+https://rev71.vercel.app/

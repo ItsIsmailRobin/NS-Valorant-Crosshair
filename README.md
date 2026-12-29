@@ -31,4 +31,11 @@ On the 1st of every month a job (`.github/workflows/library.yml`) looks for new 
 
 To run it on your own computer: `npx serve public`
 
+## License
+
+Copyright (c) 2026 Ismail Robin (Revenger). All rights reserved. The source is
+here to read and learn from, not to copy, reuse or rebrand. See [LICENSE](LICENSE).
+Bundled Three.js (MIT) and the Archivo and JetBrains Mono fonts (OFL) keep their
+own licenses.
+
 A fan project by NoScope. Not made or endorsed by Riot Games.
