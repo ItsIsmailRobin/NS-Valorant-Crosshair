@@ -496,26 +496,27 @@ const SPL=$('sp').cloneNode(true);let phase=0;
 const onScreen=async()=>{
   if(document.readyState!=='complete')await Promise.race([new Promise(f=>addEventListener('load',f,{once:true})),new Promise(f=>setTimeout(f,2500))]);
   while(document.visibilityState!=='visible')await new Promise(f=>document.addEventListener('visibilitychange',f,{once:true}));
-  await new Promise(f=>setTimeout(f,500));await calmed()};
+  await new Promise(f=>setTimeout(f,300));await calmed()};
+const PACE=.66; // 1 was the first speed
 async function splash(work,load){
   let e=$('sp');const again=!!work;if(again){if(e)return;e=SPL.cloneNode(true);document.body.append(e)}if(!e)return;
-  const q=s=>e.querySelector(s),k=q('.k'),m=q('svg'),out='cubic-bezier(.2,.75,.2,1)',io='cubic-bezier(.65,0,.2,1)',mv=(n,f,d,t,z=out)=>n.animate(f,{duration:d,delay:t,easing:z,fill:'both'});let gone=false;
+  const q=s=>e.querySelector(s),k=q('.k'),m=q('svg'),out='cubic-bezier(.2,.75,.2,1)',io='cubic-bezier(.65,0,.2,1)',mv=(n,f,d,t,z=out)=>n.animate(f,{duration:d*PACE,delay:t*PACE,easing:z,fill:'both'});let gone=false;
   root.classList.add('opening');e.style.animation='none';m.style.transform='translate(3.309em,-.96em) scale(1)';
   if(again)mv(q('.sk'),[{opacity:0},{opacity:1}],220,0,'ease');else await onScreen();
   phase=1;
   /* first the mark, with nothing else going on; the heavy work is done while it stands still */
   const b=again?240:60,from=['-86px,44px','14px,-86px','96px,-34px','86px,52px'];
-  await Promise.all([...m.children].map((p,i)=>(mv(p,[{opacity:0},{opacity:1}],620,b+i*130,'ease'),mv(p,[{transform:`translate(${from[i]})`},{transform:'translate(0px,0px)'}],980,b+i*130,'cubic-bezier(.2,.7,.2,1)').finished))).catch(()=>0);await new Promise(f=>setTimeout(f,120));
+  await Promise.all([...m.children].map((p,i)=>(mv(p,[{opacity:0},{opacity:1}],620,b+i*130,'ease'),mv(p,[{transform:`translate(${from[i]})`},{transform:'translate(0px,0px)'}],980,b+i*130,'cubic-bezier(.2,.7,.2,1)').finished))).catch(()=>0);await new Promise(f=>setTimeout(f,120*PACE));
   if(again)try{work()}catch{}else await load?.();await calmed();
   const t=60;
   mv(m,[{transform:'translate(3.309em,-.96em) scale(1)'},{transform:'translate(0,0) scale(.4762)'}],540,t+110,io);
   mv(q('.s'),[{clipPath:'inset(0 -1em 100% -1em)'},{clipPath:'inset(0 -1em 0 -1em)'}],250,t+500,'cubic-bezier(.5,0,.2,1)');
   const w=[...e.querySelectorAll('.x i')].map((i,n)=>mv(i,[{transform:'translateX(calc(-100% - 1.5em))'},{transform:'translateX(0)'}],820,t+720+n*80,'cubic-bezier(.35,.05,.15,1)'));
-  w[1].finished.then(()=>setTimeout(land,170),()=>end(1));
+  w[1].finished.then(()=>setTimeout(land,170*PACE),()=>end(1));
   function land(){ // measured now, so a turned phone or a late font still lands right
     if(gone)return;const a=k.getBoundingClientRect(),h=document.querySelector('.logo svg').getBoundingClientRect(),z=h.width/(3.801*parseFloat(getComputedStyle(k).fontSize));
     mv(k,[{transform:'none'},{transform:`translate(${h.left-a.left}px,${h.top-a.top}px) scale(${z})`}],560,0,io).finished.then(()=>end(),()=>{});mv(q('.sk'),[{opacity:1},{opacity:0}],460,90,'ease')}
-  function end(quick){if(gone)return;gone=true;root.classList.remove('opening');e.style.pointerEvents='none';e.style.animation='none';mv(e,[{opacity:1},{opacity:0}],quick?260:120,0,'ease');setTimeout(()=>e.remove(),quick?270:130);openNow()}}
+  function end(quick){if(gone)return;gone=true;root.classList.remove('opening');e.style.pointerEvents='none';e.style.animation='none';mv(e,[{opacity:1},{opacity:0}],quick?260:120,0,'ease');setTimeout(()=>e.remove(),(quick?270:130)*PACE+10);openNow()}}
 
 /* the logo goes home the way the site opens */
 document.addEventListener('click',e=>{if(!e.target.closest?.('.logo')||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();e.stopPropagation();if($('sp'))return;

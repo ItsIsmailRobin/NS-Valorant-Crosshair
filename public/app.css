@@ -76,7 +76,7 @@ nav a:hover,nav a[aria-current]{color:var(--ink)}nav a[aria-current]{box-shadow:
 #sp{position:fixed;inset:0;z-index:100;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default;animation:spgone .3s 20s forwards}@keyframes spgone{to{opacity:0;visibility:hidden}}
 #sp .sk{position:absolute;inset:0;background:var(--bg)}
 #sp .k{position:absolute;left:50%;top:49%;font-size:min(5.9vw,36px);width:14.6em;height:1.746em;margin:-.873em 0 0 -7.3em;white-space:nowrap;transform-origin:0 0}
-#sp svg{position:absolute;left:0;top:0;width:7.982em;height:3.667em;overflow:visible;fill:#fff;transform-origin:0 0}#sp path{opacity:0}
+#sp svg{position:absolute;left:0;top:0;width:7.982em;height:3.667em;overflow:visible;fill:#fff;transform-origin:0 0}#sp path{opacity:0;will-change:transform,opacity}#sp svg,#sp .k,#sp .x i{will-change:transform}
 #sp .s{position:absolute;left:4.745em;top:0;width:.19em;height:1.746em;background:var(--y);transform:skewX(-16.2deg);clip-path:inset(0 -1em 100% -1em)}
 /* the words are cut off along the right edge of the line, so they seem to slide out of it */
 #sp .x{position:absolute;left:4.4em;top:-.2em;width:10.5em;height:2.15em;padding:.2em 0 0 1.513em;letter-spacing:.005em;line-height:1.06;clip-path:polygon(.85em 0,100% 0,100% 100%,.225em 100%)}#sp .x i{position:relative;top:-.178em;display:block;width:max-content;font-style:normal;transform:translateX(calc(-100% - 1.5em))}
