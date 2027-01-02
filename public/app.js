@@ -381,12 +381,13 @@ function deal(shape,u,ink,keep){
   /* not the shape, colour or size that just came up */
   if(ink===undefined)far(([d])=>!last.slice(0,6).some(x=>x.i===d.i));far(([d])=>!last.slice(0,8).some(x=>x.t===d.t));if(shape==='any'){far(([d])=>last[0]?.k!==d.k);const k=R([...new Set(L.map(x=>x[0].k))]);far(([d])=>d.k===k)}
   let[d,i]=R(L);if(tint)d={...d,o:{...d.o,c:tint.c,u:tint.u}};last=[d,...last].slice(0,12);if(keep){seen.add(i);try{localStorage.setItem('ns-dealt',JSON.stringify([...seen]))}catch{}}else shown1.add(i);return say(d)}
-function say(d){
+const hue=P=>({'Ice blue':'Ice','Soft pink':'Blush','Hot pink':'Candy','Spring green':'Jade',Orange:'Amber'})[cn(P)]||cn(P);
+function say(d,word){
   const c=make(d.o),P=parse(c).P,k=d.k,g=P['0o'],t1=P['0t']<2;
   const v={dot:P.z<3?'Pin':P.z<4?'Bead':'Stud',plus:P['0l']<3?'Stub':P['0l']<4?'Plus':'Blade',cross:t1?'Wire':g>2?'Gate':P['0l']<3?'Stitch':g<2?'Clamp':'Frame',both:t1?'Scope':'Lock'}[k];
   const one={dot:'Hides very little. Made for single taps.',plus:'No gap, so it is easy to centre far away.',cross:t1?'One pixel thin, precise on far angles.':g>2?'An open middle that frames the head.':g>1?'A small gap keeps the head visible.':'Tight around the head, quick to line up.',both:'The dot marks the spot, the lines guide you.'}[k];
   const f=FAM(P)[0],two=P.h?'The outline holds up on pale walls.':{white:'White suits most walls, less so snow.',yellow:'Bright even in dark corners.',orange:'Bright even in dark corners.',pink:'Rarely blends into a wall.',purple:'Rarely blends into a wall.'}[f]||(/green|lime|mint/.test(f)?'Easy to see, a little less on plants.':'Stands out on sand and stone.');
-  return{c,n:({'Ice blue':'Ice','Soft pink':'Blush','Hot pink':'Candy','Spring green':'Jade'}[cn(P)]||cn(P))+' '+v.toLowerCase(),w:one+' '+two,s:{dot:'Single shots',plus:'Long range',cross:t1?'Far angles':'All-round',both:'Versatile'}[k]}}
+  return{c,n:hue(P)+' '+(word||v).toLowerCase(),w:one+' '+two,s:{dot:'Single shots',plus:'Long range',cross:t1?'Far angles':'All-round',both:'Versatile'}[k]}}
 seg($('ru'),[['any','Anything'],['tap','Taps'],['spray','Sprays'],['snow','Bright maps']],()=>use,v=>{use=v;roll()});
 seg($('rk'),[['any','Any'],['cross','Cross'],['plus','Plus'],['dot','Dot'],['both','Cross and dot']],()=>want,v=>{want=v;roll()});
 const BM=Morph($('bigc'),(w,h)=>Math.floor(Math.min(w,h)/26));
@@ -402,20 +403,29 @@ $('roll').onclick=()=>{turn1($('roll'),900);roll()};$('rcopy').onclick=async()=>
 function sheet(){$('sheet').replaceChildren(...['cross','dot','both','plus','cross','dot','cross','both','plus','cross','dot','cross','both','plus','cross','dot'].map((k,i)=>{const o=i%4===3&&fromLib(k,'any','')||deal(k,'any'),P=parse(o.c).P,e=tile({P,c:o.c,name:o.n,sub:o.s,look:o.look});e.style.setProperty('--i',i);return e}))}
 /* ---------- turning over ----------
    Clock time is UTC, so everybody sees the same front page: new picks every four hours from midnight, a fresh random deck at midnight. */
-const PERIOD=144e5,HALF=432e5,DAY=864e5;let OFF=0;const now=()=>Date.now()+OFF,slot=()=>Math.floor(now()/PERIOD);
+let SHIFT=0,told=0;const NEXT=/^\/reset\/*$/i.test(location.pathname);
+const tell=async post=>{told=Date.now();for(let i=0;i<(post?2:1);i++)try{const r=await fetch('/api/turn',post?{method:'POST'}:{});if(!r.ok)throw 0;const{n}=await r.json();if(Number.isInteger(n)){SHIFT=n;return}}catch{}};
+const PERIOD=144e5,HALF=432e5,DAY=864e5;let OFF=0;const now=()=>Date.now()+OFF,slot=()=>Math.floor(now()/PERIOD)+SHIFT;
 const setTime=r=>{const d=Date.parse(r.headers.get('date')||''),a=+r.headers.get('age')||0;if(d){const o=d+a*1000-Date.now();if(Math.abs(o)>45e3)OFF=o}};
 const dice=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mixUp=(a,f)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let goodSeen=new Set();
-function goodPick(f,fixed){ // twelve that differ in colour and in size
-  const D=mixUp(DECK.map((d,i)=>[d,i]),f),ink=new Set(),tp=new Set(),out=[];if(goodSeen.size>1000)goodSeen=new Set();
-  for(const k of['cross','plus','cross','dot','cross','both','plus','cross','dot','cross','both','cross']){const free=([d,i])=>d.k===k&&!ink.has(d.i)&&(fixed||!goodSeen.has(i)),x=D.find(q=>free(q)&&!tp.has(q[0].t))||D.find(free)||D.find(([d])=>d.k===k);ink.add(x[0].i);tp.add(x[0].t);goodSeen.add(x[1]);out.push(x[1])}
+/* Twelve that differ in colour and in size. Every set is plain dots, plusses and crosses among named ones.
+   Three sets in a row share no design and no name: the deck is cut in three, and the words are walked through in order. */
+const ORDER='cross dot plus both cross plus dot cross both plus dot cross'.split(' '),WORDS={
+  dot:'Pin Bead Speck Ember Pixel Pearl Seed Spark Opal Comet Stud Berry Drop Moon Bulb Grain Star'.split(' '),
+  plus:'Blade Crane Bolt Pivot Petal Nail Kite Rivet Stub Mast Hinge Thorn Arrow Sword Axle'.split(' '),
+  cross:'Frame Talon Gate Hawk Lens Clamp Arch Portal Wire Falcon Ridge Stitch Lamp Drone Fence Signal Raven Grid Tower'.split(' '),
+  both:'Scope Radar Orbit Lock Buoy Target Planet Pulse Vault Crown Iris Flare Sonar Wheel Eye'.split(' ')};
+function goodPick(n){
+  const g=n%3,D=mixUp(DECK.map((d,i)=>[d,i]),dice(Math.imul(n,2654435761))).filter(([d])=>(d.i+d.t)%3===g),ink=new Set(),tp=new Set(),had={},out=[];
+  for(let q=0;q<12;q++){const k=ORDER[(q+n*5)%12],c=had[k]=(had[k]??-1)+1,plain=!c&&k!=='both',free=([d])=>d.k===k&&!ink.has(d.i)&&(!plain||d.i%3===g),[d]=D.find(x=>free(x)&&!tp.has(x[0].t))||D.find(free)||D.find(([d])=>d.k===k&&!ink.has(d.i));
+    ink.add(d.i);tp.add(d.t);const W=WORDS[k],per=k==='cross'?3:2;out.push(say(d,plain?k:W[(n*per+c-(k==='both'?0:1))%W.length]))}
   return out}
 /* everybody in the world gets the set of this turn */
-const goodSet=()=>goodTiles(goodPick(dice(slot()),1));
+const goodSet=()=>goodTiles(goodPick(slot()));
 try{localStorage.removeItem('ns-good')}catch{}
 function goodTiles(L){
-  return L.map(x=>say(DECK[x])).map((o,i)=>{const e=tile({P:parse(o.c).P,c:o.c,name:o.n,sub:o.s},4);e.style.setProperty('--i',i);return e})}
+  return L.map((o,i)=>{const e=tile({P:parse(o.c).P,c:o.c,name:o.n,sub:o.s},4);e.style.setProperty('--i',i);return e})}
 /* dim the old ones, then bring the new ones in */
 const swap=(id,put)=>{const g=$(id);if(still||!g.children.length)return put();if(g.classList.contains('ld'))return;g.classList.add('ld');setTimeout(()=>{g.classList.remove('ld');put()},WAIT)};
 const good=f=>$('good').replaceChildren(...f());
@@ -439,7 +449,7 @@ function clock(){
   if(today!==(today=Math.floor(now()/DAY)))newDay();
   if(slot()!==at){at=slot();swap('good',()=>good(goodSet))}
   if(half!==(half=Math.floor(now()/HALF)))swap('feat',()=>$('feat').replaceChildren(...pros()))}
-(function beat(){setTimeout(()=>{if(!document.hidden)clock();beat()},1000-now()%1000+8)})();document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
+(function beat(){setTimeout(()=>{if(!document.hidden){clock();if(view0==='home'&&Date.now()-told>12e4)tell()}beat()},1000-now()%1000+8)})();document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
 $('sheetb').onclick=()=>{if($('sheet').classList.contains('ld'))return;turn1($('sheetb'));swap('sheet',sheet)};
 
 /* ---------- guide and saved ---------- */
@@ -483,8 +493,8 @@ const goTo=id=>{if(!PATHS){location.hash=id;return}if(here()===id&&id===view0){i
 const NAMES0={"library": "Library", "builder": "Builder", "random": "Random", "guide": "Guide"},TITLE="NoScope Valorant Crosshairs";
 named=id=>{if(location.pathname.startsWith('/player/')&&!LOOKS.length)return;const p=id==='library'&&player();document.title=p?p.n+' Crosshair Code | '+TITLE:NAMES0[id]?NAMES0[id]+' | '+TITLE:TITLE;document.querySelector('link[rel=canonical]').href=location.origin+(id==='home'?'/':p?'/player/'+p.s:'/'+id)};
 function route(first){const id=here();named(id);if(first!==true)ypos[view0]=lastY;for(const v of V)$('v-'+v).hidden=v!==id;for(const a of $$('header nav a'))a.getAttribute('href').slice(1)===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
-  $('bk').hidden=!(id==='builder'&&from);if(first!==true)scrollTo(0,back?ypos[id]||0:0);back=false;view0=id;lastY=scrollY;sync();if(id==='builder')opened.then(()=>view0==='builder'&&room());}
-let lastY=0;addEventListener('scroll',()=>lastY=scrollY,{passive:true});
+  $('bk').hidden=!(id==='builder'&&from);if(first!==true)scrollTo(0,back?ypos[id]||0:0);back=false;view0=id;lastY=scrollY;shade();sync();if(id==='builder')opened.then(()=>view0==='builder'&&room());}
+let lastY=0;const HERO=document.querySelector('.hero'),shade=()=>root.classList.toggle('low',view0==='home'&&scrollY<HERO.offsetHeight-40);addEventListener('scroll',()=>{lastY=scrollY;shade()},{passive:true});
 const page=document.querySelector('main');let rt,ra;
 const turnTo=()=>{if(still)return route();clearTimeout(rt);ra?.cancel();ra=page.animate({opacity:0},{duration:150,fill:'forwards',easing:'ease'});rt=setTimeout(()=>{route();ra.cancel();ra=page.animate({opacity:[0,1]},{duration:420,easing:'ease'})},155)};
 addEventListener('popstate',()=>{back=true;fromPath();turnTo()});history.scrollRestoration='manual';
@@ -570,6 +580,7 @@ const start=d=>{
   for(const[id,n]of[['feat',16],['lg',18]]){$(id).classList.add('ld');$(id).replaceChildren(...skel(n))}
   clock();$('good').append(...goodSet());route(true);paint();roll();sheet();reveal();
   let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('/crosshairs.json').then(r=>{if(!r.ok)throw 0;setTime(r);return r.json()}).then(async rows=>{if(phase)await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
-  splash(null,()=>{mark();return Promise.race([Promise.all([dealt,document.fonts?.load?.('750 36px Archivo','VC')]),new Promise(f=>setTimeout(f,7000))]).catch(()=>0).then(()=>{began=true})}).finally(mark)};
+  const turned=Promise.race([tell(NEXT),new Promise(f=>setTimeout(f,NEXT?6000:2500))]).then(()=>{if(slot()===at)return;at=slot();began?swap('good',()=>good(goodSet)):good(goodSet)});
+  splash(null,()=>{mark();return Promise.race([Promise.all([dealt,turned,document.fonts?.load?.('750 36px Archivo','VC')]),new Promise(f=>setTimeout(f,7000))]).catch(()=>0).then(()=>{began=true})}).finally(mark)};
 start();
 }

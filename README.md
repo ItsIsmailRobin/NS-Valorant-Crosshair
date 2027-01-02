@@ -37,6 +37,7 @@ Everything the site serves is in `public/`. There is no build step.
 | `app.js`, `app.css` | All the logic and styles |
 | `library.html`, `builder.html`, `random.html`, `guide.html` | The same file with its own title, description and opening section |
 | `player/` | One address per player with three or more codes, made by `tools/players.mjs` |
+| `api/turn.js` | The number of the current set on the home page, one for everybody |
 | `404.html` | The same file again: an unknown address ends up on the home page |
 | `crosshairs.json` | The library |
 | `range.js` | The 3D range and the robot |
