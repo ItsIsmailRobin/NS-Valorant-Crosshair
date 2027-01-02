@@ -1,6 +1,6 @@
 # NoScope Valorant Crosshairs
 
-[![NoScope Valorant Crosshairs: 5,067 codes from pros, streamers and players](public/share-4.jpg)](https://valorantcrosshairs.vercel.app/)
+[![NoScope Valorant Crosshairs: 5,067 codes from pros, streamers and players](.github/cover.jpg)](https://valorantcrosshairs.vercel.app/)
 
 **5,067 Valorant crosshair codes** from TenZ, aspas, Demon1 and more pros, streamers and the community, with a free **Valorant crosshair generator** and a 3D range to try them in. It runs in the browser, with nothing to install and no account.
 
