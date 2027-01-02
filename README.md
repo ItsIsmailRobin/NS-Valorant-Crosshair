@@ -1,14 +1,14 @@
 # NoScope Valorant Crosshairs
 
-[![NoScope Valorant Crosshairs: 5,067 codes from pros, streamers and players](.github/cover.jpg)](https://valorantcrosshairs.vercel.app/)
+[![NoScope Valorant Crosshairs: 9,160 codes from pros, streamers and players](.github/cover.jpg)](https://valorantcrosshairs.vercel.app/)
 
-**5,067 Valorant crosshair codes** from TenZ, aspas, Demon1 and more pros, streamers and the community, with a free **Valorant crosshair generator** and a 3D range to try them in. It runs in the browser, with nothing to install and no account.
+**9,160 Valorant crosshair codes** from TenZ, aspas, Demon1 and more pros, streamers and the community, with a free **Valorant crosshair generator** and a 3D range to try them in. It runs in the browser, with nothing to install and no account.
 
 **[Open the site](https://valorantcrosshairs.vercel.app/)** · [Crosshair library](https://valorantcrosshairs.vercel.app/library) · [Crosshair generator](https://valorantcrosshairs.vercel.app/builder) · [Random crosshair](https://valorantcrosshairs.vercel.app/random) · [Guide](https://valorantcrosshairs.vercel.app/guide)
 
 ## What you can do
 
-- **Find a crosshair**: search 5,067 codes by player, shape, size and colour, and copy any of them with one tap
+- **Find a crosshair**: search 9,160 codes by player, shape, size and colour, and copy any of them with one tap
 - **Make your own**: set the colour, inner and outer lines, center dot and outline, and watch the code change
 - **Test it in 3D**: aim at moving bots on dark, sand, snow and foliage maps, at 8, 14 or 25 metres
 - **Get a random one**: new designs for the way you play, without repeats
@@ -38,6 +38,7 @@ Everything the site serves is in `public/`. There is no build step.
 | `library.html`, `builder.html`, `random.html`, `guide.html` | The same file with its own title, description and opening section |
 | `player/` | One address per player with three or more codes, made by `tools/players.mjs` |
 | `api/turn.js` | The number of the current set on the home page, one for everybody |
+| `api/sync.js` | The time an early library update was last asked for |
 | `404.html` | The same file again: an unknown address ends up on the home page |
 | `crosshairs.json` | The library |
 | `range.js` | The 3D range and the robot |

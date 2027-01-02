@@ -11,7 +11,7 @@ import { CODE, parse, norm, full, lookKey, flaw, restless } from './crosshair.mj
 
 const run = promisify(execFile), nap = ms => new Promise(f => setTimeout(f, ms));
 const ROOT = path.resolve(import.meta.dirname, '..'), LIB = path.join(ROOT, 'public/crosshairs.json'), STATE = path.join(ROOT, 'tools/last-run.json');
-const DRY = process.argv.includes('--dry'), MOST = 400, OWNER = 'itsismailrobin';
+const DRY = process.argv.includes('--dry'), MOST = +process.env.MOST || 400, OWNER = 'itsismailrobin';
 
 const SEARCHES = ['valorant crosshair', 'valorant crosshairs', 'valorant crosshair codes', 'valorant crosshair generator', 'valorant crosshair database', 'valorant crosshair gallery',
   'valorant crosshair maker', 'valorant crosshair preview', 'valorant crosshair website', 'valorant crosshair bot', 'valorant pro settings', 'valorant pro players crosshair', 'crosshair codes',
@@ -36,6 +36,18 @@ async function find() {
   }
   if (failed > SEARCHES.length / 2) throw Error('Most searches failed, so nothing is changed this time');
   return all;
+}
+// Single files anywhere on GitHub that hold a code: configs, bots, notes. Found by the way a code begins.
+const STARTS = [...[0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(c => [`0;P;c;${c}`, `0;s;1;P;c;${c}`]), '0;P;h;0', '0;P;o;1', '0;P;d;1', '0;p;0;s;1;P', '0;s;1;P;h;0', '0;s;1;P;o;1', '0;P;c;5;o;1;d;1', '0;P;c;1;h;0;f;0', '0;P;u;', '0f;0;1b;0'];
+async function files() {
+  const all = new Map(); let failed = 0;
+  for (const q of STARTS) for (let page = 1; page <= 4 && failed < 4; page++) {
+    let items; try { const { stdout } = await run('gh', ['api', '-X', 'GET', 'search/code', '-f', `q="${q}"`, '-F', 'per_page=100', '-F', 'page=' + page], { timeout: 6e4, maxBuffer: 5e7 }); items = JSON.parse(stdout).items; }
+    catch (e) { failed++; console.log('file search failed:', q, String(e.stderr || e).slice(0, 120)); await nap(3e4); break; }
+    for (const i of items) if (!SKIP.test(i.path) && !i.repository.full_name.toLowerCase().startsWith(OWNER + '/')) all.set(i.html_url.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/'), i.repository.full_name);
+    await nap(6500); if (items.length < 100) break;
+  }
+  return [...all];
 }
 async function walk(dir, base, out) {
   for (const f of await readdir(dir)) {
@@ -76,6 +88,17 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     }
   }
 }));
+
+// the same for single files, in repositories that were not read above
+const loose = process.env.FILES ? JSON.parse(await readFile(process.env.FILES, 'utf8')) : await files(), done = new Set(list); let at = 0, got = 0;
+await Promise.all(Array.from({ length: 10 }, async () => {
+  while (at < loose.length) {
+    const [url, repo] = loose[at++]; if (done.has(repo)) continue;
+    try { const q = await fetch(url, { signal: AbortSignal.timeout(3e4) }); if (!q.ok || +q.headers.get('content-length') > 2e7) continue; got++;
+      for (const c of (await q.text()).match(CODE) || []) { const S = parse(c); if (S) { const k = norm(S); (plain.get(k) || plain.set(k, new Set()).get(k)).add(repo); } } } catch {}
+  }
+}));
+console.log(`${loose.length} single files found, ${got} read`);
 
 const add = [], why = {}; let names = 0;
 const reject = w => { why[w] = (why[w] || 0) + 1; };

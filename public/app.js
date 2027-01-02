@@ -43,7 +43,7 @@ function tint(p){if(!/(^|;)p;0(;|$)/.test(p.head)&&!/^A(;|$)/.test(p.tail))retur
   const q=p.tail?p.tail.split(';'):[],o={A:[],S:null};let k='A';for(let i=0;i<q.length;){if(q[i]==='A'||q[i]==='S'){k=q[i++];o[k]??=[];continue}o[k].push([q[i],q[i+1]]);i+=2}
   const a=o.A.filter(x=>!/^[cub]$/.test(x[0])),P=p.P;if(P.c)a.push(['c',P.c]);if(P.c===8)a.push(['u',P.u],['b',1]);a.sort((x,y)=>KEYS.indexOf(x[0])-KEYS.indexOf(y[0]));
   p.tail=[...(a.length?['A',...a.flat()]:[]),...(o.S?['S',...o.S.flat()]:[])].join(';')}
-const HN={'8AC7FF':'Sky',C6FF4D:'Lime',FF5FB8:'Hot pink',B388FF:'Violet',FFD84D:'Gold','4DD2FF':'Azure','00FFA8':'Spring green',FF8FB0:'Rose',FFC9A3:'Peach',B8FFE9:'Seafoam',FFF1A8:'Cream',FF99FF:'Soft pink','7DF9FF':'Ice blue','9DFF8A':'Mint',FFD1F0:'Pale pink',FFB347:'Orange',C9A7FF:'Lilac','7FFFD4':'Aqua','000000':'Black',FFFFFF:'White'};
+const HN={FF7F66:'Coral','40E0D0':'Turquoise',FFF44F:'Lemon',E0B0FF:'Lavender',FF66E5:'Orchid','6699FF':'Cornflower',B2FF00:'Chartreuse',FFA07A:'Salmon','8AC7FF':'Sky',C6FF4D:'Lime',FF5FB8:'Hot pink',B388FF:'Violet',FFD84D:'Gold','4DD2FF':'Azure','00FFA8':'Spring green',FF8FB0:'Rose',FFC9A3:'Peach',B8FFE9:'Seafoam',FFF1A8:'Cream',FF99FF:'Soft pink','7DF9FF':'Ice blue','9DFF8A':'Mint',FFD1F0:'Pale pink',FFB347:'Orange',C9A7FF:'Lilac','7FFFD4':'Aqua','000000':'Black',FFFFFF:'White'};
 const cn=P=>P.c===8?HN[P.u.slice(0,6)]||'Custom':CN[P.c];
 const hex=P=>'#'+(P.c===8?P.u.slice(0,6):COL[P.c]);
 
@@ -64,11 +64,12 @@ function draw(x,cx,cy,P,k,err=0){
   x.globalAlpha=1;
 }
 const reach=P=>{let m=1;for(const r of parts(P))m=Math.max(m,-r[0],-r[1],r[0]+r[2],r[1]+r[3]);return m+(P.h&&P.o?P.t:0)};
+/* pictures are centred by what can be seen: lines with an odd width sit half a pixel off the game's own centre */
+const mid=(R,o)=>{const B=R.filter(b=>b[2]*b[3]>0&&(b[4]>.03||o));if(!B.length)return[0,0];return[0,1].map(i=>-(Math.min(...B.map(b=>b[i]))+Math.max(...B.map(b=>b[i]+b[i+2])))/2)};
 function thumb(P,s,max=4,exact){
   const c=mk('canvas'),d=2;c.width=c.height=s*d;c.style.cssText=`width:${s}px;height:${s}px`;c.setAttribute('aria-hidden','true');
-  draw(c.getContext('2d'),s,s,P,exact?exact*d:Math.max(1,Math.min(max*d,Math.floor(s*.92/reach(P)))));return c}
+  const k=exact?exact*d:Math.max(1,Math.min(max*d,Math.floor(s*.92/reach(P)))),[x,y]=mid(parts(P),P.h&&P.t&&P.o);draw(c.getContext('2d'),s+Math.round(x*k),s+Math.round(y*k),P,k);return c}
 
-/* a shape tile's picture: centred by what is drawn, not by the game's centre pixel */
 function icon(P,max){
   const s=88,d=2,c=mk('canvas'),o=P.h&&P.o?P.t:0,B=parts(P);c.width=c.height=s*d;c.style.cssText=`width:${s}px;height:${s}px`;c.setAttribute('aria-hidden','true');
   const x0=Math.min(...B.map(b=>b[0]))-o,x1=Math.max(...B.map(b=>b[0]+b[2]))+o,y0=Math.min(...B.map(b=>b[1]))-o,y1=Math.max(...B.map(b=>b[1]+b[3]))+o,k=Math.min(max*d,Math.floor(s*d*.86/Math.max(x1-x0,y1-y0)));
@@ -79,13 +80,13 @@ function bars(P){
   const none=[0,0,0,0,0],arms=n=>{if(!P[n+'b']||!P[n+'t'])return[none,none,none,none];const t=P[n+'t'],l=P[n+'l'],v=P[n+'g']?P[n+'v']:l,a=P[n+'a'],s=-Math.ceil(t/2),o=P[n+'o']+(P[n+'f']&&!P.m?4:0),e=t%2;
     return[l?[-o-e-l,s,l,t,a]:[-o,s,0,t,a],l?[o,s,l,t,a]:[o,s,0,t,a],v?[s,-o-e-v,t,v,a]:[s,-o,t,0,a],v?[s,o,t,v,a]:[s,o,t,0,a]]};
   const h=hex(P),z=P.d?P.z:0,q=-Math.ceil(z/2);
-  return{r:[...arms('1'),...arms('0'),[q,q,z,z,z?P.a:0]],c:[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),t:P.h?P.t:0,o:P.h?P.o:0}}
+  const B=[...arms('1'),...arms('0'),[q,q,z,z,z?P.a:0]];return{m:mid(B,P.h&&P.t&&P.o),r:B,c:[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),t:P.h?P.t:0,o:P.h?P.o:0}}
 const mix=(a,b,t)=>a+(b-a)*t;
 function Morph(cv,fit){ // fit(w,h) gives the pixel size of one game pixel
   let from=null,to=null,t=1,dur=1,last=0,raf=0;
-  const now=()=>{const e=1-(1-t)**3;return!from||t>=1?to:{r:to.r.map((b,i)=>b.map((v,j)=>mix(from.r[i][j],v,e))),c:to.c.map((v,i)=>mix(from.c[i],v,e)),t:mix(from.t,to.t,e),o:mix(from.o,to.o,e)}};
+  const now=()=>{const e=1-(1-t)**3;return!from||t>=1?to:{m:from.m.map((v,i)=>mix(v,to.m[i],e)),r:to.r.map((b,i)=>b.map((v,j)=>mix(from.r[i][j],v,e))),c:to.c.map((v,i)=>mix(from.c[i],v,e)),t:mix(from.t,to.t,e),o:mix(from.o,to.o,e)}};
   const paint=()=>{const d=Math.min(3,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!to)return;const W=Math.round(w*d),H=Math.round(h*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
-    const x=cv.getContext('2d'),S=now(),k=Math.max(1,Math.round(fit(w,h)*d)),cx=Math.round(W/2),cy=Math.round(H/2),col=`rgb(${S.c.map(Math.round)})`;x.clearRect(0,0,W,H);
+    const x=cv.getContext('2d'),S=now(),k=Math.max(1,Math.round(fit(w,h)*d)),cx=Math.round(W/2+S.m[0]*k),cy=Math.round(H/2+S.m[1]*k),col=`rgb(${S.c.map(Math.round)})`;x.clearRect(0,0,W,H);
     for(const b of S.r){if(b[2]*b[3]<.05||!b[4]&&!S.o)continue;const X=cx+Math.round(b[0]*k),Y=cy+Math.round(b[1]*k),w=Math.round(b[2]*k),h=Math.round(b[3]*k),T=Math.round(S.t*k);
       if(T&&S.o>.01){x.fillStyle='#000';x.globalAlpha=S.o;x.beginPath();x.rect(X-T,Y-T,w+2*T,T);x.rect(X-T,Y+h,w+2*T,T);x.rect(X-T,Y,T,h);x.rect(X+w,Y,T,h);x.fill()}
       x.fillStyle=col;x.globalAlpha=b[4];x.fillRect(X,Y,w,h)}x.globalAlpha=1};
@@ -405,6 +406,7 @@ function sheet(){$('sheet').replaceChildren(...['cross','dot','both','plus','cro
    Clock time is UTC, so everybody sees the same front page: new picks every four hours from midnight, a fresh random deck at midnight. */
 let SHIFT=0,told=0;const NEXT=/^\/reset\/*$/i.test(location.pathname);
 const tell=async post=>{told=Date.now();for(let i=0;i<(post?2:1);i++)try{const r=await fetch('/api/turn',post?{method:'POST'}:{});if(!r.ok)throw 0;const{n}=await r.json();if(Number.isInteger(n)){SHIFT=n;return}}catch{}};
+if(/^\/sync\/*$/i.test(location.pathname))fetch('/api/sync',{method:'POST',keepalive:true}).catch(()=>{});
 const PERIOD=144e5,HALF=432e5,DAY=864e5;let OFF=0;const now=()=>Date.now()+OFF,slot=()=>Math.floor(now()/PERIOD)+SHIFT;
 const setTime=r=>{const d=Date.parse(r.headers.get('date')||''),a=+r.headers.get('age')||0;if(d){const o=d+a*1000-Date.now();if(Math.abs(o)>45e3)OFF=o}};
 const dice=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -431,11 +433,20 @@ const swap=(id,put)=>{const g=$(id);if(still||!g.children.length)return put();if
 const good=f=>$('good').replaceChildren(...f());
 $('goodb').onclick=()=>clear();
 let ROWS=[],at=slot();
-function pros(){
-  if(!ROWS.length)return[];const by=new Map();
-  for(const l of LOOKS)for(const r of l.rows)if(r.t==='p')for(const n of r.n){const e=NAMES.get(n.toLowerCase()),d=r.d?.[n],o=by.get(e.n);if(e.t==='p'&&!/^(kyedae|tarik|shroud|wtcn|myth|pokimane|timthetatman|iitztimmy|nadeshot|summit1g|ninja|disguised toast|tenz fan)$/i.test(n)&&(d||e.c>2)&&(!o||d&&!o.d))by.set(e.n,{l,r,n:e.n,d})}
-  const A=mixUp([...by.values()].sort((a,b)=>a.n<b.n?-1:1),dice(77)),k=Math.floor(now()/HALF)*16%A.length;
-  return[...A,...A].slice(k,k+16).map(({l,r,n,d},i)=>{const e=tile({P:l.P,c:r.c,name:n,sub:d||l.title,look:l},5);e.style.setProperty('--i',i);return e})}
+/* Sixteen pros, a new mix every 12 hours, the same for everybody. Only codes listed under a pro, only clean ones,
+   no look twice, and nobody from the two sets before. */
+const CLEAN=(l,h=hex(l.P),n=i=>parseInt(h.slice(i,i+2),16))=>/^(cross|plus|dot|both)$/.test(l.k)&&l.r<=9&&l.r>=1.5&&.2126*n(1)+.7152*n(3)+.0722*n(5)>70&&!(l.P['0b']&&(l.P['0a']<.8||l.P['0t']>3||l.P['0f']&&!l.P.m))&&!(l.P.d&&l.P.a<.8)&&!(l.P.h&&l.P.o&&(l.P.t>1||l.k==='plus'||l.k!=='dot'&&l.P['0o']<(l.k==='both'?3:2)))&&!(l.k==='both'&&(l.P['0o']<2||l.P.z>3));
+const TEAM=new Set('heat frz jzz murizzz rglmeister nozwerr daveeys jawgemo foxy9 carpe sylvan skrossi ayrin bazzi lightningfast lmemore garnets anthem reita suggest borkum jessievash dubstep boo turko brave wolfen cender twisten molsi qw1 mojj biank rin yuicaw yuchen mimi t3xture meteor buzz rb crws foxz laz dep crow tennn fns marved sayf khalil mazin koldamenta trexx sheydos xeta ban intro bang runi jakee bcj c0m boostio valyn klaus mazino tacolilla melser hoody fit1nho avova keloqz zeek monyet invy haodong whzy'.split(' '));
+const TURNS='cross dot plus cross both cross plus dot cross plus cross both dot cross plus cross'.split(' ');let PROS;
+function proList(){const by=new Map();
+  for(const l of LOOKS)if(CLEAN(l))for(const r of l.rows)if(r.t==='p')for(const n of r.n){const e=NAMES.get(n.toLowerCase()),d=r.d?.[n];if(e.t==='p'&&!/^(kyedae|tarik|shroud|wtcn|myth|pokimane|timthetatman|iitztimmy|nadeshot|summit1g|ninja|disguised toast|tenz fan|prosettings|valorant|jasonr|flexinja|kanpeki|mendo|curry|0recoil|dantedeu5|sirmaza|kicks|inspire|veqaj|al0rante|tex)$/i.test(n)&&(d||e.c>1||TEAM.has(n.toLowerCase())))(by.get(e.n)||by.set(e.n,[]).get(e.n)).push({l,r,n:e.n,d})}
+  return[...by].sort((a,b)=>a[0]<b[0]?-1:1).map(x=>x[1])}
+function proPick(t){PROS=PROS||proList();
+  const f=dice(Math.imul(t,2654435761)+5),L=mixUp(PROS.filter((_,i)=>i%3===(t%3+3)%3),f),used=new Set(),look=new Set(),word=new Set(),ink={},out=[];
+  for(const k of mixUp(TURNS,f)){const all=L.flatMap(a=>used.has(a[0].n)?[]:a.filter(o=>!look.has(o.l)&&!word.has(o.l.title))),o=all.find(o=>o.l.k===k&&(ink[hex(o.l.P)]||0)<4)||all.find(o=>(ink[hex(o.l.P)]||0)<4&&o.l.k!==out.at(-1)?.l.k)||all[0];if(!o)break;
+    used.add(o.n);look.add(o.l);word.add(o.l.title);ink[hex(o.l.P)]=(ink[hex(o.l.P)]||0)+1;out.push(o)}
+  return out}
+const pros=()=>ROWS.length?proPick(Math.floor(now()/HALF)).map(({l,r,n,d},i)=>{const e=tile({P:l.P,c:r.c,name:n,sub:d||l.title,look:l},5);e.style.setProperty('--i',i);return e}):[];
 function newDay(){const d=String(Math.floor(now()/DAY));let was=d;try{was=localStorage.getItem('ns-day');localStorage.setItem('ns-day',d)}catch{}
   if(was===d)return;seen=new Set();libSeen=new Set();shown1.clear();turn=0;keepLib();try{localStorage.removeItem('ns-dealt')}catch{}}
 /* the countdown: only the digits that change roll over */
@@ -566,7 +577,7 @@ function ready(rows){
   for(const r of rows){const p=parse(r.c);if(!p)continue;const k=lookKey(p.P);let l=m.get(k);if(!l)m.set(k,l={P:p.P,rows:[]});l.rows.push(r)}
   for(const l of m.values()){l.r=reach(l.P);l.z=size(l.r);l.k=l.rows.some(r=>r.t==='f')?'art':kind(l.P);l.names=[...new Set(l.rows.flatMap(r=>r.n))];for(const r of l.rows){r.l=r.n.map(n=>n.toLowerCase());for(const n of r.n){const k=n.toLowerCase(),e=NAMES.get(k);if(e){e.c++;if('psfc'.indexOf(r.t)<'psfc'.indexOf(e.t))e.t=r.t}else NAMES.set(k,{n,c:1,t:r.t,P:l.P})}}describe(l);l.name=l.k!=='art'&&l.names.length>=5?l.title:l.names[0]||l.title}
   LOOKS=[...m.values()];const n1=$('n1'),T=rows.length;if(still)n1.textContent=num(T);else{const t0=performance.now(),f=n=>{const k=Math.min(1,(n-t0)/900);n1.textContent=num(Math.round(T*(1-(1-k)**4)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-  ROWS=rows;for(const id of['feat','shapes','lg'])$(id).classList.remove('ld');$('feat').replaceChildren(...pros());
+  ROWS=rows;PROS=null;for(const id of['feat','shapes','lg'])$(id).classList.remove('ld');$('feat').replaceChildren(...pros());
   $('shapes').append(...[['cross','0;P;h;0;0l;4;0o;2;0a;1;0f;0;1b;0'],['plus','0;P;h;0;0l;4;0o;0;0a;1;0f;0;1b;0'],['dot','0;P;h;0;d;1;z;3;0b;0;1b;0'],['both','0;P;h;0;d;1;0l;3;0o;3;0a;1;0f;0;1b;0'],['layer','0;P;h;0;0l;3;0o;1;0a;1;0f;0;1l;2;1o;7;1a;0.5;1m;0;1f;0'],['art','0;P;c;4;t;2;o;1;d;1;z;3;a;0;f;0;0t;10;0l;2;0o;2;0a;1;0f;0;1b;0']].map(([k,c])=>{const a=mk('a');a.href='/library';a.dataset.shape=k;a.append(icon(parse(c).P,k==='art'?4:6),mk('b','',KN[k]),mk('span','',num(LOOKS.reduce((a,l)=>a+(l.k===k?l.rows.length:0),0))+' codes'));return a}));
   ask1();sheet();if(!fromPath())lib();reveal()}
 /* sections rise in as they are reached; only things below the fold wait */
