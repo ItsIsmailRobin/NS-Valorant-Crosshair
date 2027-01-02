@@ -67,7 +67,6 @@ function out(g){g.computeBoundingBox();const c=g.boundingBox.getCenter(V(0,0,0))
 const tube=(L,nu=26,nv=28)=>out(grid((u,v)=>L(u,v*6.28318),nu,nv,true));
 /* a raised plate between t0..t1 and a0..a1 (degrees), with rounded corners and a soft rim */
 function plate(L,t0,t1,a0,a1,h=.012,o={}){const r=o.r??5,D=Math.PI/180,nu=o.nu??22,nv=o.nv??26,sk=o.skew??0,tp=o.taper??0;
-  const e=x=>{const y=Math.abs(x);return y};
   const g=grid((u,v)=>{let x=u*2-1,y=v*2-1;x=Math.sign(x)*Math.pow(Math.abs(x),.62);y=Math.sign(y)*Math.pow(Math.abs(y),.62);
     /* squircle corners */const q=Math.pow(Math.pow(Math.abs(x),r)+Math.pow(Math.abs(y),r),1/r),m=Math.max(Math.abs(x),Math.abs(y)),k=q>0?m/q:1;const X=x*k,Y=y*k,rim=1-Math.pow(Math.min(1,m),18);
     const w=1-tp*(X+1)/2,t=t0+(t1-t0)*(X+1)/2+sk*Y*(t1-t0)/2,a=(a0+a1)/2*D+(a1-a0)/2*D*Y*w;return L(t,a,h*rim+(1-rim)*-.004)},nu,nv);
@@ -147,7 +146,7 @@ const place=(b,first)=>{const z=DST[dist],half=Math.min(1.9,Math.tan(C.fov*Math.
 function lens(){/* the view is the centre of a 1080p match (103 degrees wide), enlarged by zoom, so sizes match the game */
   C.aspect=w/h;C.fov=2*Math.atan(Math.tan(35.25*Math.PI/180)*h/zoom/1080)*180/Math.PI;C.updateProjectionMatrix()}
 /* ---- three outdoor yards. Each is built the first time it is picked. ---- */
-const yards={},wob=(x,y)=>Math.sin(x*1.7+y*.9)*.5+Math.sin(x*.63-y*1.9+1.3)*.3+Math.sin(x*3.1+y*2.7)*.2;
+const wob=(x,y)=>Math.sin(x*1.7+y*.9)*.5+Math.sin(x*.63-y*1.9+1.3)*.3+Math.sin(x*3.1+y*2.7)*.2;
 const wrap=(x,g,X,Y,r,w,h)=>{x.fillStyle=g;for(const a of[-w,0,w])for(const b of[-h,0,h])if(X+a+r>0&&X+a-r<w&&Y+b+r>0&&Y+b-r<h){x.save();x.translate(a,b);x.fillRect(X-r,Y-r,2*r,2*r);x.restore()}};
 const blocks=(w,h,cols,rows,tones,mortar,extra)=>cnv(w,h,x=>{x.fillStyle=mortar;x.fillRect(0,0,w,h);const ch=h/rows,sh=Array.from({length:cols*rows},()=>rnd()*.13);
   for(let j=0;j<rows;j++){const cw=w/cols,o=j%2?-cw/2:0;for(let i=0;i<=cols;i++){const X=o+i*cw+2,Y=j*ch+2,a=cw-4,b=ch-4,c=tones[Math.floor(((i%cols)*7+j*13)*.61%1*tones.length+j)%tones.length];x.fillStyle=c;x.fillRect(X,Y,a,b);x.fillStyle='rgba(255,255,255,.1)';x.fillRect(X,Y,a,2);x.fillStyle='rgba(0,0,0,.12)';x.fillRect(X,Y+b-3,a,3);x.fillRect(X+a-2,Y,2,b);x.fillStyle=`rgba(0,0,0,${sh[j*cols+i%cols]})`;x.fillRect(X,Y,a,b)}}
@@ -212,7 +211,7 @@ snow(){
   for(const s of[-1,1])for(let i=0;i<6;i++){const z=-3-i*6;add(box(.3,3.9,.3),st,s*(W-.12),1.95,z,2);add(box(.46,.16,.46),sn,s*(W-.12),3.98,z,2);add(box(.32,.3,.32),org,s*(W-.12),2.75,z);const c=new T.CylinderBufferGeometry(.05,.05,6,8);add(c,org,s*(W-.12),3.55,z-3).rotation.x=Math.PI/2}
   /* floodlights either side of the mark */
   for(const x of[-5.6,5.6]){add(box(.12,5.6,.12),st,x,2.8,-D+.3,2);add(box(1,.42,.2),st,x,5.4,-D+.36,2);add(box(.88,.3,.03),M.lamp,x,5.4,-D+.47)}
-  const hat=(g,w,h,d)=>{const e=add(rb(w+.06,.2,d+.06,.07),sn,0,h+.07,0,2,g)},cb=std('#4b7690',{map:tex(cor,2,1),roughness:.55,metalness:.2}),co=std('#b9683a',{map:tex(cor,2,1),roughness:.55,metalness:.2});
+  const hat=(g,w,h,d)=>{add(rb(w+.06,.2,d+.06,.07),sn,0,h+.07,0,2,g)},cb=std('#4b7690',{map:tex(cor,2,1),roughness:.55,metalness:.2}),co=std('#b9683a',{map:tex(cor,2,1),roughness:.55,metalness:.2});
   crate(cb,st,-4.9,-12,1.3,1.2,1.1,.18,hat);crate(co,st,-4.7,-13.7,1.1,1.8,1.1,-.1,hat);crate(co,st,4.9,-17,1.4,1.2,1.2,-.2,hat);crate(cb,st,5,-26,1.2,1.9,1.2,.1,hat);crate(cb,st,-5,-25,1.5,1.1,1.2,.05,hat);
   const pine=std('#3b5f52',{flatShading:true}),tr=std('#4b3a2e');for(const[x,z,k]of[[-9.3,-10,1],[-10.4,-17,1.25],[-9.2,-25,1.05],[-10.6,-33,1.3],[9.4,-12,1.1],[10.4,-20,1.3],[9.3,-28,1],[10.6,-36,1.25],[-6.6,-40,1.2],[-3.4,-42,1.35],[1,-41.5,1.05],[4,-42.5,1.4],[7,-40,1.15]]){const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(k);G.add(g);add(new T.CylinderBufferGeometry(.14,.2,1.4,8),tr,0,.7,0,1,g);for(let i=0;i<5;i++){const r=1.5-i*.27,y=1.5+i*.86;const a=add(new T.ConeBufferGeometry(r,1.35,11),pine,0,y,0,2,g),b=add(new T.ConeBufferGeometry(r*.66,.82,11),sn,0,y+.3,0,1,g);a.rotation.y=b.rotation.y=i}}
   horizon(['#4c88ba','#6ba0c9','#9fc4dc','#e4f0f6'],(x,w,h)=>{for(let i=0;i<9;i++)cloud(x,rnd()*w,h*(.4+rnd()*.3),60,'rgba(255,255,255,.3)');

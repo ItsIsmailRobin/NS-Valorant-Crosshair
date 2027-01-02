@@ -26,8 +26,10 @@ terms above:
   - Three.js (public/three.min.js) - MIT License, (c) the three.js authors.
   - Archivo (public/fonts/archivo*.woff2) - SIL Open Font License 1.1,
     see public/fonts/Archivo-LICENSE.txt.
-  - JetBrains Mono (public/fonts/jetbrains-mono.woff2) - SIL Open Font
+  - JetBrains Mono (public/fonts/jetbrains-mono-2.woff2) - SIL Open Font
     License 1.1, see public/fonts/JetBrainsMono-LICENSE.txt.
+  - Chakra Petch (public/fonts/chakra-petch.woff2) - SIL Open Font
+    License 1.1, see public/fonts/ChakraPetch-LICENSE.txt.
 
 VALORANT is a trademark of Riot Games, Inc. This is a fan project and is not
 made or endorsed by Riot Games.

@@ -118,7 +118,7 @@ const WAIT=2000,turn1=(b,ms=WAIT)=>anim(b.querySelector('svg'),[{transform:'rota
 const fade=(els,set,ms=420)=>{const k=els[0];if(still)return set();clearTimeout(k.ft);const a=k.out||(k.out=els.map(e=>e.animate({opacity:0},{duration:160,fill:'forwards',easing:'ease'})));k.ft=setTimeout(()=>{set();a.forEach(x=>x.cancel());k.out=null;(k.fa||[]).forEach(x=>x.cancel());k.fa=els.map((e,i)=>anim(e,{opacity:[0,1]},{duration:ms,delay:i*50,fill:'backwards',easing:'ease'}))},165)};
 const say1=(e,t)=>{if(e.textContent===t)return;e.textContent=t;anim(e,{opacity:[.15,1]},{duration:380,easing:'ease'})};
 const done=(b,t)=>{if(b.dataset.w)return;b.dataset.w=1;const w=b.offsetWidth,o=[...b.childNodes];b.style.minWidth=w+'px';b.replaceChildren('Copied');anim(b,[{transform:'scale(.95)'},{transform:'none'}],{duration:220});setTimeout(()=>{b.replaceChildren(...o);b.style.minWidth='';delete b.dataset.w},1300)};
-const skel=(n,sm=1)=>Array.from({length:n},()=>{const d=mk('div','t');d.append(mk('span','p'),mk('b','','x'),mk('small','','x'));return d});
+const skel=n=>Array.from({length:n},()=>{const d=mk('div','t');d.append(mk('span','p'),mk('b','','x'),mk('small','','x'));return d});
 function seg(el,items,get,set){el.setAttribute('role','group');el.innerHTML=items.map(([v,n])=>`<button type="button" data-v="${v}">${n}</button>`).join('');
   const show=()=>{for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.v===String(get()))};el.onclick=e=>{const v=e.target.dataset.v;if(v!==undefined){set(v);show()}};show();return show}
 const wallShow=$$('.walls').map(el=>{el.setAttribute('aria-label','Wall behind the crosshair');return seg(el,[['dark','Dark'],['sand','Sand'],['snow','Snow'],['foliage','Foliage']],()=>wall,v=>setWall(v))});
@@ -173,7 +173,6 @@ $('hf').onsubmit=e=>{e.preventDefault();goFind($('hq').value)};
 $('fbtn').onclick=()=>$('fbtn').setAttribute('aria-expanded',document.querySelector('.side').classList.toggle('open'));
 
 /* ---------- home ---------- */
-const lum=P=>{const h=hex(P);return(.2126*parseInt(h.slice(1,3),16)+.7152*parseInt(h.slice(3,5),16)+.0722*parseInt(h.slice(5),16))/255};
 const make=o=>build({P:{...DEF,f:0,'0f':0,'0a':1,'1b':0,h:0,...o},head:'',tail:''}),dotOf=o=>({'0b':0,d:1,...o});
 /* ---------- search ----------
    Every look carries plain words (shape, size, line, gap, outline, colour); every code carries names and who it is listed under.
@@ -245,7 +244,13 @@ let st;$('hq').oninput=()=>{clearTimeout(st);st=setTimeout(suggest,60)};$('hq').
 document.addEventListener('pointerdown',e=>{if(!$('hf').contains(e.target))$('sug').hidden=true});
 $('hf').onkeydown=e=>{const b=$('sug');if(e.key==='Escape')b.hidden=true;if(b.hidden||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const L=[$('hq'),...b.querySelectorAll('button')],i=L.indexOf(document.activeElement);L[(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus()};
 const goFind=v=>{clear();F.q=low(v);$('q').value=v.trim();$('sug').hidden=true;clearTimeout(st);ask1();lib();goTo('library')};
-$('chips').append(...['TenZ','aspas','Demon1','yay'].map(t=>{const b=mk('button','',t);b.type='button';b.onclick=()=>goFind(t);return b}));
+{const box=$('chips'),ALL=['TenZ','aspas','Demon1','yay','Derke','Chronicle','Boaster','f0rsakeN','ScreaM','cNed','Alfajer','Asuna','s0m','something','ZmjjKK','zekken','Less','Sacy','Jinggg','nAts','Cryocells','MaKo'],ROOM=21; // letters that fit on one line
+  const on=[],free=t=>!on.includes(t),len=()=>on.join('').length,any=a=>a[Math.floor(Math.random()*a.length)];let k=0;
+  while(on.length<4)on.push(any(ALL.filter(t=>free(t)&&len()+t.length+(3-on.length)*3<=ROOM)));
+  box.append(...on.map(t=>{const b=mk('button');b.type='button';b.append(mk('span','',t));b.onclick=()=>goFind(b.textContent);return b}));
+  if(!still)setInterval(()=>{if(document.hidden||view0!=='home'||$('sp')||box.matches(':hover,:focus-within')||!box.offsetWidth)return;
+    const i=k++%4,b=box.children[i],s=b.firstChild,t=any(ALL.filter(t=>free(t)&&len()-on[i].length+t.length<=ROOM)),w=b.offsetWidth;if(!t)return;on[i]=t;
+    s.animate({opacity:[1,0]},{duration:240,fill:'forwards',easing:'ease'}).finished.then(a=>{s.textContent=t;a.cancel();b.animate({width:[w+'px',b.offsetWidth+'px']},{duration:420,easing:'cubic-bezier(.2,.75,.2,1)'});s.animate({opacity:[0,1]},{duration:480,easing:'ease'})},()=>{})},5000)}
 
 
 /* ---------- builder ---------- */
@@ -325,7 +330,7 @@ function push(){edge=0;if(!free||!inside||locked()||!(pushx||pushy))return;RG?.t
 rm.onpointerdown=e=>{if(e.button)return;if(e.pointerType==='mouse'){e.preventDefault();rm.classList.add('ms');rm.focus({preventScroll:true});if(locked()||free)fire();else enter();return}dn=[e.clientX,e.clientY,0];try{rm.setPointerCapture(e.pointerId)}catch{}};
 rm.onpointermove=e=>{if(!RG)return;if(e.pointerType==='mouse'){if(locked()){RG.turn(e.movementX,e.movementY,TURN);return}if(!free)return;inside=true;RG.turn(e.movementX,e.movementY,TURN);const b=rm.getBoundingClientRect(),q=(p,a)=>p<.07*a?-1:p>.93*a?1:0;pushx=q(e.clientX-b.left,b.width);pushy=q(e.clientY-b.top,b.height);if((pushx||pushy)&&!edge)edge=requestAnimationFrame(push);return}
   if(!dn)return;const dx=e.clientX-dn[0],dy=e.clientY-dn[1];dn=[e.clientX,e.clientY,dn[2]+Math.abs(dx)+Math.abs(dy)];if(dn[2]>6)RG.look(dx,dy)};
-rm.onpointerup=e=>{const t=dn;dn=null;if(t&&t[2]<=10)fire()};
+rm.onpointerup=()=>{const t=dn;dn=null;if(t&&t[2]<=10)fire()};
 rm.onpointercancel=()=>dn=null;rm.onpointerleave=()=>{inside=false};
 /* iOS turns a tap or a hold into its magnifier and Copy menu unless the touch itself is taken over. Pointer events still arrive, so aiming and shooting carry on */
 const free1=e=>!!e.target.closest?.('button,a'),take=e=>{if(!free1(e)&&e.cancelable)e.preventDefault()};
@@ -396,8 +401,8 @@ function roll(){const lk=$('lock').checked&&rcode;let o=turn%4===3?fromLib(want,
 $('roll').onclick=()=>{turn1($('roll'),900);roll()};$('rcopy').onclick=async()=>{if(await copy(rcode))done($('rcopy'))};$('redit').onclick=()=>openIt({P:parse(rcode).P,c:rcode,name:rn,look:rlook});
 function sheet(){$('sheet').replaceChildren(...['cross','dot','both','plus','cross','dot','cross','both','plus','cross','dot','cross','both','plus','cross','dot'].map((k,i)=>{const o=i%4===3&&fromLib(k,'any','')||deal(k,'any'),P=parse(o.c).P,e=tile({P,c:o.c,name:o.n,sub:o.s,look:o.look});e.style.setProperty('--i',i);return e}))}
 /* ---------- turning over ----------
-   Clock time is UTC, so everybody sees the same front page: new picks at 00, 06, 12 and 18, a fresh random deck at midnight. */
-const SIX=216e5,HALF=432e5,DAY=864e5;let OFF=0;const now=()=>Date.now()+OFF,slot=()=>Math.floor(now()/SIX);
+   Clock time is UTC, so everybody sees the same front page: new picks every four hours from midnight, a fresh random deck at midnight. */
+const PERIOD=144e5,HALF=432e5,DAY=864e5;let OFF=0;const now=()=>Date.now()+OFF,slot=()=>Math.floor(now()/PERIOD);
 const setTime=r=>{const d=Date.parse(r.headers.get('date')||''),a=+r.headers.get('age')||0;if(d){const o=d+a*1000-Date.now();if(Math.abs(o)>45e3)OFF=o}};
 const dice=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mixUp=(a,f)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -429,7 +434,7 @@ const digit=(c,v)=>{if(c.dataset.v===v)return;const o=c.firstChild,n=mk('b','',v
   anim(p,[{transform:'none',opacity:1},{transform:'translateY(-85%)',opacity:0}],{duration:420,fill:'forwards'});anim(n,[{transform:'translateY(85%)',opacity:0},{transform:'none',opacity:1}],{duration:420});setTimeout(()=>p.remove(),430)};
 let minute=-1,today=-1,half=Math.floor(now()/HALF);
 function clock(){
-  const l=Math.ceil((SIX-now()%SIX)/1e3)%21600,p=[l/3600,l/60%60,l%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join('');CELLS.forEach((c,i)=>digit(c,p[i]));
+  const l=Math.ceil((PERIOD-now()%PERIOD)/1e3)%14400,p=[l/3600,l/60%60,l%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join('');CELLS.forEach((c,i)=>digit(c,p[i]));
   if(minute!==Math.floor(l/60)){minute=Math.floor(l/60);T6.setAttribute('aria-label',`${Math.floor(minute/60)} hours ${minute%60} minutes`)}
   if(today!==(today=Math.floor(now()/DAY)))newDay();
   if(slot()!==at){at=slot();swap('good',()=>good(goodSet))}

@@ -41,7 +41,7 @@ Everything the site serves is in `public/`. There is no build step.
 | `crosshairs.json` | The library |
 | `range.js` | The 3D range and the robot |
 | `three.min.js` | Three.js r128 (MIT) |
-| `fonts/` | Archivo and JetBrains Mono (OFL) |
+| `fonts/` | Archivo, JetBrains Mono and Chakra Petch (OFL) |
 
 Every push to `main` goes live on Vercel. After changing `app.js` or `app.css`, change the `?v=` after its name in the `.html` files, or returning visitors keep the old one.
 
@@ -53,7 +53,7 @@ To run it on your own computer: `npx serve public`
 
 Copyright (c) 2026 Ismail Robin (Revenger). All rights reserved. The source is
 here to read and learn from, not to copy, reuse or rebrand. See [LICENSE](LICENSE).
-Bundled Three.js (MIT) and the Archivo and JetBrains Mono fonts (OFL) keep their
+Bundled Three.js (MIT) and the Archivo, JetBrains Mono and Chakra Petch fonts (OFL) keep their
 own licenses.
 
 A fan project by NoScope. Not made or endorsed by Riot Games.
