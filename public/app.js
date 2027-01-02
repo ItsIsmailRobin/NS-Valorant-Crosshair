@@ -397,7 +397,8 @@ $('roll').onclick=()=>{turn1($('roll'),900);roll()};$('rcopy').onclick=async()=>
 function sheet(){$('sheet').replaceChildren(...['cross','dot','both','plus','cross','dot','cross','both','plus','cross','dot','cross','both','plus','cross','dot'].map((k,i)=>{const o=i%4===3&&fromLib(k,'any','')||deal(k,'any'),P=parse(o.c).P,e=tile({P,c:o.c,name:o.n,sub:o.s,look:o.look});e.style.setProperty('--i',i);return e}))}
 /* ---------- turning over ----------
    Clock time is UTC, so everybody sees the same front page: new picks at 00, 06, 12 and 18, a fresh random deck at midnight. */
-const SIX=216e5,HALF=432e5,DAY=864e5,slot=()=>Math.floor(Date.now()/SIX);
+const SIX=216e5,HALF=432e5,DAY=864e5;let OFF=0;const now=()=>Date.now()+OFF,slot=()=>Math.floor(now()/SIX);
+const setTime=r=>{const d=Date.parse(r.headers.get('date')||''),a=+r.headers.get('age')||0;if(d){const o=d+a*1000-Date.now();if(Math.abs(o)>45e3)OFF=o}};
 const dice=n=>()=>{n=n+0x6D2B79F5|0;let t=Math.imul(n^n>>>15,1|n);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mixUp=(a,f)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let goodSeen=new Set();
@@ -405,35 +406,35 @@ function goodPick(f,fixed){ // twelve that differ in colour and in size
   const D=mixUp(DECK.map((d,i)=>[d,i]),f),ink=new Set(),tp=new Set(),out=[];if(goodSeen.size>1000)goodSeen=new Set();
   for(const k of['cross','plus','cross','dot','cross','both','plus','cross','dot','cross','both','cross']){const free=([d,i])=>d.k===k&&!ink.has(d.i)&&(fixed||!goodSeen.has(i)),x=D.find(q=>free(q)&&!tp.has(q[0].t))||D.find(free)||D.find(([d])=>d.k===k);ink.add(x[0].i);tp.add(x[0].t);goodSeen.add(x[1]);out.push(x[1])}
   return out}
-/* everybody gets the set of this turn, unless they dealt their own during it */
-const mine=()=>{try{const m=JSON.parse(localStorage.getItem('ns-good'));if(m.s===slot()&&m.i.length===12&&m.i.every(i=>DECK[i]))return m.i}catch{}};
-const goodSet=()=>goodTiles(mine()||goodPick(dice(slot()),1)),ownSet=()=>{const i=goodPick(Math.random);try{localStorage.setItem('ns-good',JSON.stringify({s:slot(),i}))}catch{}return goodTiles(i)};
+/* everybody in the world gets the set of this turn */
+const goodSet=()=>goodTiles(goodPick(dice(slot()),1));
+try{localStorage.removeItem('ns-good')}catch{}
 function goodTiles(L){
   return L.map(x=>say(DECK[x])).map((o,i)=>{const e=tile({P:parse(o.c).P,c:o.c,name:o.n,sub:o.s},4);e.style.setProperty('--i',i);return e})}
 /* dim the old ones, then bring the new ones in */
 const swap=(id,put)=>{const g=$(id);if(still||!g.children.length)return put();if(g.classList.contains('ld'))return;g.classList.add('ld');setTimeout(()=>{g.classList.remove('ld');put()},WAIT)};
 const good=f=>$('good').replaceChildren(...f());
-$('goodb').onclick=()=>{if($('good').classList.contains('ld'))return;turn1($('goodb'));swap('good',()=>good(ownSet))};
+$('goodb').onclick=()=>clear();
 let ROWS=[],at=slot();
 function pros(){
   if(!ROWS.length)return[];const by=new Map();
   for(const l of LOOKS)for(const r of l.rows)if(r.t==='p')for(const n of r.n){const e=NAMES.get(n.toLowerCase()),d=r.d?.[n],o=by.get(e.n);if(e.t==='p'&&!/^(kyedae|tarik|shroud|wtcn|myth|pokimane|timthetatman|iitztimmy|nadeshot|summit1g|ninja|disguised toast|tenz fan)$/i.test(n)&&(d||e.c>2)&&(!o||d&&!o.d))by.set(e.n,{l,r,n:e.n,d})}
-  const A=mixUp([...by.values()].sort((a,b)=>a.n<b.n?-1:1),dice(77)),k=Math.floor(Date.now()/HALF)*16%A.length;
+  const A=mixUp([...by.values()].sort((a,b)=>a.n<b.n?-1:1),dice(77)),k=Math.floor(now()/HALF)*16%A.length;
   return[...A,...A].slice(k,k+16).map(({l,r,n,d},i)=>{const e=tile({P:l.P,c:r.c,name:n,sub:d||l.title,look:l},5);e.style.setProperty('--i',i);return e})}
-function newDay(){const d=String(Math.floor(Date.now()/DAY));let was=d;try{was=localStorage.getItem('ns-day');localStorage.setItem('ns-day',d)}catch{}
+function newDay(){const d=String(Math.floor(now()/DAY));let was=d;try{was=localStorage.getItem('ns-day');localStorage.setItem('ns-day',d)}catch{}
   if(was===d)return;seen=new Set();libSeen=new Set();shown1.clear();turn=0;keepLib();try{localStorage.removeItem('ns-dealt')}catch{}}
 /* the countdown: only the digits that change roll over */
 const T6=$('tm');T6.innerHTML='<i></i><i></i><s>:</s><i></i><i></i><s>:</s><i></i><i></i>';const CELLS=[...T6.querySelectorAll('i')];
 const digit=(c,v)=>{if(c.dataset.v===v)return;const o=c.firstChild,n=mk('b','',v);c.dataset.v=v;if(!o||still||!c.offsetWidth)return c.replaceChildren(n);while(c.children.length>1)c.firstChild.remove();const p=c.firstChild;c.append(n);
   anim(p,[{transform:'none',opacity:1},{transform:'translateY(-85%)',opacity:0}],{duration:420,fill:'forwards'});anim(n,[{transform:'translateY(85%)',opacity:0},{transform:'none',opacity:1}],{duration:420});setTimeout(()=>p.remove(),430)};
-let minute=-1,today=-1,half=Math.floor(Date.now()/HALF);
+let minute=-1,today=-1,half=Math.floor(now()/HALF);
 function clock(){
-  const l=Math.ceil((SIX-Date.now()%SIX)/1e3)%21600,p=[l/3600,l/60%60,l%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join('');CELLS.forEach((c,i)=>digit(c,p[i]));
+  const l=Math.ceil((SIX-now()%SIX)/1e3)%21600,p=[l/3600,l/60%60,l%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join('');CELLS.forEach((c,i)=>digit(c,p[i]));
   if(minute!==Math.floor(l/60)){minute=Math.floor(l/60);T6.setAttribute('aria-label',`${Math.floor(minute/60)} hours ${minute%60} minutes`)}
-  if(today!==(today=Math.floor(Date.now()/DAY)))newDay();
-  if(slot()!==at){at=slot();turn1($('goodb'));swap('good',()=>good(goodSet))}
-  if(half!==(half=Math.floor(Date.now()/HALF)))swap('feat',()=>$('feat').replaceChildren(...pros()))}
-(function beat(){setTimeout(()=>{if(!document.hidden)clock();beat()},1000-Date.now()%1000+8)})();document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
+  if(today!==(today=Math.floor(now()/DAY)))newDay();
+  if(slot()!==at){at=slot();swap('good',()=>good(goodSet))}
+  if(half!==(half=Math.floor(now()/HALF)))swap('feat',()=>$('feat').replaceChildren(...pros()))}
+(function beat(){setTimeout(()=>{if(!document.hidden)clock();beat()},1000-now()%1000+8)})();document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()});
 $('sheetb').onclick=()=>{if($('sheet').classList.contains('ld'))return;turn1($('sheetb'));swap('sheet',sheet)};
 
 /* ---------- guide and saved ---------- */
@@ -563,7 +564,7 @@ const start=d=>{
   if(['dark','sand','snow','foliage'].includes(o.wall))setWall(o.wall);setHL(['red','purple','yellow'].includes(o.hl)?o.hl:'red');if(o.base&&typeof o.base.c==='string'&&parse(o.base.c))base={c:tidy(o.base.c),n:String(o.base.n),s:String(o.base.s)};if(typeof o.code==='string')load(o.code,false);
   for(const[id,n]of[['feat',16],['lg',18]]){$(id).classList.add('ld');$(id).replaceChildren(...skel(n))}
   clock();$('good').append(...goodSet());route(true);paint();roll();sheet();reveal();
-  let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('/crosshairs.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async rows=>{if(phase)await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
+  let began=false,mark;const marked=new Promise(f=>mark=f),dealt=fetch('/crosshairs.json').then(r=>{if(!r.ok)throw 0;setTime(r);return r.json()}).then(async rows=>{if(phase)await marked;if(began)await opened;ready(rows)}).catch(()=>{for(const id of['feat','lg']){$(id).classList.remove('ld');$(id).replaceChildren()}$('cnt').textContent='Library did not load';$('none').hidden=false;$('none').firstChild.textContent='Reload the page to try again'});
   splash(null,()=>{mark();return Promise.race([Promise.all([dealt,document.fonts?.load?.('750 36px Archivo','VC')]),new Promise(f=>setTimeout(f,7000))]).catch(()=>0).then(()=>{began=true})}).finally(mark)};
 start();
 }
