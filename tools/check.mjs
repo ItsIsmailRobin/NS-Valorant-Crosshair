@@ -15,6 +15,8 @@ const loose = rows.filter(r => { const p = r.c.split(/;P;|;A;|;S;/)[1] || ''; re
 const odd = rows.filter(r => !parse(r.c)).length; if (odd) bad(odd + ' codes cannot be read');
 // the browser only runs the page's script when its fingerprint is the one in vercel.json
 const csp = await get('vercel.json');
+// the 3D range and its engine must be there in full
+for (const [f, min, word] of [['range.js', 30000, 'WebGLRenderer'], ['three.min.js', 500000, 'WebGLRenderer']]) { const t = await get('public/' + f); if (t.length < min || !t.includes(word)) bad(`public/${f} is broken or cut off`); }
 for (const f of ['index', 'library', 'builder', 'random', 'guide', '404']) {
   const html = await get(`public/${f}.html`);
   for (const [, s] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) if (!csp.includes(createHash('sha256').update(s).digest('base64'))) bad('the page script changed in ' + f);
