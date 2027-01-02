@@ -23,6 +23,11 @@ export async function POST(request) {
     if (asked - was > 6e4) {
       await put(FILE, JSON.stringify({ asked }), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
       await dangerouslyDeleteByTag(TAG, { revalidationDeadlineSeconds: 0 }).catch(console.error);
+      // with a key that may start this repository's workflows the update begins at once; without it the watcher finds the request
+      if (process.env.SYNC_TOKEN) {
+        const r = await fetch('https://api.github.com/repos/ItsIsmailRobin/NS-Valorant-Crosshair/actions/workflows/library.yml/dispatches', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.SYNC_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'ns-valorant-crosshair' }, body: JSON.stringify({ ref: 'main' }) });
+        if (!r.ok) console.error('GitHub said', r.status);
+      }
     }
     return Response.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) { return fail(e); }
