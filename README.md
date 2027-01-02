@@ -1,15 +1,31 @@
 # NoScope Valorant Crosshairs
 
-5,067 Valorant crosshair codes from TenZ, aspas, Demon1 and more pros and streamers. Try any crosshair in a 3D range, make it your own and copy the code.
+[![NoScope Valorant Crosshairs: 5,067 codes from pros, streamers and players](public/share-4.jpg)](https://valorantcrosshairs.vercel.app/)
 
-Live: https://valorantcrosshairs.vercel.app/
+**5,067 Valorant crosshair codes** from TenZ, aspas, Demon1 and more pros, streamers and the community, with a free **Valorant crosshair generator** and a 3D range to try them in. It runs in the browser, with nothing to install and no account.
 
-## What is in it
+**[Open the site](https://valorantcrosshairs.vercel.app/)** · [Crosshair library](https://valorantcrosshairs.vercel.app/library) · [Crosshair generator](https://valorantcrosshairs.vercel.app/builder) · [Random crosshair](https://valorantcrosshairs.vercel.app/random) · [Guide](https://valorantcrosshairs.vercel.app/guide)
 
-- **Library**: 5,067 codes with search by player, shape, size and colour
-- **Builder**: change any setting and test it in a 3D range
-- **Random**: new designs, never the same one twice
-- **Guide**: how to import a code and pick a crosshair that stays readable
+## What you can do
+
+- **Find a crosshair**: search 5,067 codes by player, shape, size and colour, and copy any of them with one tap
+- **Make your own**: set the colour, inner and outer lines, center dot and outline, and watch the code change
+- **Test it in 3D**: aim at moving bots on dark, sand, snow and foliage maps, at 8, 14 or 25 metres
+- **Get a random one**: new designs for the way you play, without repeats
+- **Learn what works**: which colours stay visible, what each setting does and how to fix an import
+
+## Pro player crosshair codes
+
+[TenZ](https://valorantcrosshairs.vercel.app/player/tenz) · [aspas](https://valorantcrosshairs.vercel.app/player/aspas) · [Demon1](https://valorantcrosshairs.vercel.app/player/demon1) · [yay](https://valorantcrosshairs.vercel.app/player/yay) · [Derke](https://valorantcrosshairs.vercel.app/player/derke) · [Chronicle](https://valorantcrosshairs.vercel.app/player/chronicle) · [Boaster](https://valorantcrosshairs.vercel.app/player/boaster) · [f0rsakeN](https://valorantcrosshairs.vercel.app/player/f0rsaken) · [ScreaM](https://valorantcrosshairs.vercel.app/player/scream) · [cNed](https://valorantcrosshairs.vercel.app/player/cned) · [Alfajer](https://valorantcrosshairs.vercel.app/player/alfajer) · [Asuna](https://valorantcrosshairs.vercel.app/player/asuna) · [s0m](https://valorantcrosshairs.vercel.app/player/s0m) · [something](https://valorantcrosshairs.vercel.app/player/something) · [ZmjjKK](https://valorantcrosshairs.vercel.app/player/zmjjkk) · [zekken](https://valorantcrosshairs.vercel.app/player/zekken)
+
+Players switch often, so a listed code may not be the one they use today.
+
+## How to import a crosshair code in Valorant
+
+1. Copy the code.
+2. In the game, open **Settings**, then **Crosshair**.
+3. Press the import arrow next to **Crosshair Profile**.
+4. Paste the code and import it.
 
 ## Files
 
@@ -17,15 +33,17 @@ Everything the site serves is in `public/`. There is no build step.
 
 | File | What it does |
 | --- | --- |
-| `index.html` | The whole site: layout, styles and logic |
+| `index.html` | The page itself |
+| `app.js`, `app.css` | All the logic and styles |
 | `library.html`, `builder.html`, `random.html`, `guide.html` | The same file with its own title, description and opening section |
+| `player/` | One address per player with three or more codes, made by `tools/players.mjs` |
 | `404.html` | The same file again: an unknown address ends up on the home page |
 | `crosshairs.json` | The library |
 | `range.js` | The 3D range and the robot |
 | `three.min.js` | Three.js r128 (MIT) |
 | `fonts/` | Archivo and JetBrains Mono (OFL) |
 
-Every push to `main` goes live on Vercel. After changing the script, change it in every `.html` file and update its `sha256` in `vercel.json`, or the browser will block it.
+Every push to `main` goes live on Vercel. After changing `app.js` or `app.css`, change the `?v=` after its name in the `.html` files, or returning visitors keep the old one.
 
 On the 1st of every month a job (`.github/workflows/library.yml`) looks for new codes, checks each one and adds the good ones. It can also be started by hand in the Actions tab.
 
