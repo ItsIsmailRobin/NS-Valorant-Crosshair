@@ -41,11 +41,14 @@ async function find() {
 const STARTS = [...[0, 1, 2, 3, 4, 5, 6, 7, 8].flatMap(c => [`0;P;c;${c}`, `0;s;1;P;c;${c}`]), '0;P;h;0', '0;P;o;1', '0;P;d;1', '0;p;0;s;1;P', '0;s;1;P;h;0', '0;s;1;P;o;1', '0;P;c;5;o;1;d;1', '0;P;c;1;h;0;f;0', '0;P;u;', '0f;0;1b;0'];
 async function files() {
   const all = new Map(); let failed = 0;
-  for (const q of STARTS) for (let page = 1; page <= 4 && failed < 4; page++) {
-    let items; try { const { stdout } = await run('gh', ['api', '-X', 'GET', 'search/code', '-f', `q="${q}"`, '-F', 'per_page=100', '-F', 'page=' + page], { timeout: 6e4, maxBuffer: 5e7 }); items = JSON.parse(stdout).items; }
-    catch (e) { failed++; console.log('file search failed:', q, String(e.stderr || e).slice(0, 120)); await nap(3e4); break; }
+  for (const q of STARTS) for (let page = 1; page <= 4 && failed < 6; page++) {
+    let items; for (let t = 0; t < 4 && !items; t++) {
+      try { const { stdout } = await run('gh', ['api', '-X', 'GET', 'search/code', '-f', `q="${q}"`, '-F', 'per_page=100', '-F', 'page=' + page], { timeout: 6e4, maxBuffer: 5e7 }); items = JSON.parse(stdout).items; }
+      catch (e) { const m = String(e.stderr || e), w = +m.match(/again in ([\d.]+)s/)?.[1]; if (t === 3 || !/429|403|rate/i.test(m)) { console.log('file search failed:', q, m.slice(0, 120)); break; } await nap(Math.min(w || 60, 180) * 1e3 + 3e3); }   // GitHub says how long to wait
+    }
+    if (!items) { failed++; break; }
     for (const i of items) if (!SKIP.test(i.path) && !i.repository.full_name.toLowerCase().startsWith(OWNER + '/')) all.set(i.html_url.replace('https://github.com/', 'https://raw.githubusercontent.com/').replace('/blob/', '/'), i.repository.full_name);
-    await nap(6500); if (items.length < 100) break;
+    await nap(7500); if (items.length < 100) break;
   }
   return [...all];
 }
