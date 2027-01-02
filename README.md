@@ -2,7 +2,7 @@
 
 [![NoScope Valorant Crosshairs: 9,160 codes from pros, streamers and players](.github/cover.jpg)](https://valorantcrosshairs.vercel.app/)
 
-**9,160 Valorant crosshair codes** from TenZ, aspas, Demon1 and more pros, streamers and the community, with a free **Valorant crosshair generator** and a 3D range to try them in. It runs in the browser, with nothing to install and no account.
+**9,160 Valorant crosshair codes** from pros like TenZ, aspas and Demon1, from streamers, the community and our own set, with a free **Valorant crosshair generator** and a 3D range to try them in. It runs in the browser, with nothing to install and no account.
 
 **[Open the site](https://valorantcrosshairs.vercel.app/)** · [Crosshair library](https://valorantcrosshairs.vercel.app/library) · [Crosshair generator](https://valorantcrosshairs.vercel.app/builder) · [Random crosshair](https://valorantcrosshairs.vercel.app/random) · [Guide](https://valorantcrosshairs.vercel.app/guide)
 
@@ -13,6 +13,18 @@
 - **Test it in 3D**: aim at moving bots on dark, sand, snow and foliage maps, at 8, 14 or 25 metres
 - **Get a random one**: new designs for the way you play, without repeats
 - **Learn what works**: which colours stay visible, what each setting does and how to fix an import
+
+## What is in the library
+
+| | Codes |
+| --- | --- |
+| **NoScope set**: our own designs, in 32 colours | 7,100+ |
+| **Streamers** | 1,100+ |
+| **Community** | 460+ |
+| **Pro players**: more than 300 names, from TenZ and aspas to Foxy9 and SkRossi | 430+ |
+| **Novelty**: drawings and fun ones | 65 |
+
+Dots, pluses, crosses, crosses with a dot, circles and layered ones. The list is checked for new codes every month, and a new code only goes in when it can be seen, does not hide the target and is not there already.
 
 ## Pro player crosshair codes
 
